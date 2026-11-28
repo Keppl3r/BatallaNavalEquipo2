@@ -107241,10 +107241,10 @@
 													"_parent": {
 														"$ref": "AAAAAAGiFJ/vurcK4EY="
 													},
-													"name": "orientacionNave",
+													"name": "orientacion",
 													"visibility": "private",
 													"type": {
-														"$ref": "AAAAAAGiFOrbrDcoj2s="
+														"$ref": "AAAAAAKfixEnum0020="
 													}
 												},
 												{
@@ -110243,7 +110243,7 @@
 																	"top": 369,
 																	"width": 472.49755859375,
 																	"height": 13,
-																	"text": "-orientacionNave: OrientacionNave",
+																	"text": "-orientacion: OrientacionNave",
 																	"horizontalAlignment": 0
 																},
 																{
@@ -125667,9 +125667,9 @@
 																					},
 																					"font": "Arial;13;0",
 																					"parentStyle": true,
-																					"left": 22.55908203125,
+																					"left": 24.72998046875,
 																					"top": 13,
-																					"width": 145.82470703125,
+																					"width": 163.31884765625,
 																					"height": 13,
 																					"text": "secuencia componente view"
 																				},
@@ -125683,7 +125683,7 @@
 																					"parentStyle": true,
 																					"left": 5,
 																					"top": 13,
-																					"width": 11.55908203125,
+																					"width": 13.72998046875,
 																					"height": 13,
 																					"text": "sd"
 																				}
@@ -126333,7 +126333,7 @@
 																					"visible": false,
 																					"font": "Arial;13;0",
 																					"parentStyle": true,
-																					"left": 50.11181640625,
+																					"left": 51.578125,
 																					"top": 245,
 																					"height": 13
 																				},
@@ -126347,7 +126347,7 @@
 																					"parentStyle": true,
 																					"left": 21,
 																					"top": 245,
-																					"width": 23.11181640625,
+																					"width": 24.578125,
 																					"height": 13,
 																					"text": "loop"
 																				},
@@ -126381,7 +126381,7 @@
 																									"parentStyle": true,
 																									"left": 36,
 																									"top": 278,
-																									"width": 143.177734375,
+																									"width": 160.18310546875,
 																									"height": 13,
 																									"text": "[hasta colocar las 11 naves]"
 																								}
@@ -127868,7 +127868,7 @@
 																					"visible": false,
 																					"font": "Arial;13;0",
 																					"parentStyle": true,
-																					"left": 43.61181640625,
+																					"left": 45.07177734375,
 																					"top": 677,
 																					"height": 13
 																				},
@@ -127882,7 +127882,7 @@
 																					"parentStyle": true,
 																					"left": 21,
 																					"top": 677,
-																					"width": 16.61181640625,
+																					"width": 18.07177734375,
 																					"height": 13,
 																					"text": "opt"
 																				},
@@ -127916,7 +127916,7 @@
 																									"parentStyle": true,
 																									"left": 36,
 																									"top": 710,
-																									"width": 97.82373046875,
+																									"width": 103.3271484375,
 																									"height": 13,
 																									"text": "[presiona Limpiar]"
 																								}
