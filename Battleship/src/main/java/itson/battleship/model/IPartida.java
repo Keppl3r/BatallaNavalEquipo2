@@ -7,4 +7,6 @@ package itson.battleship.model;
 public interface IPartida {
 
     void realizarDisparo(Coordenadas coord);
+
+    void abandonarPartida(Jugador jugador);
 }

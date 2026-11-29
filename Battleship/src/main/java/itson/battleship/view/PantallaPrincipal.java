@@ -35,11 +35,15 @@ public class PantallaPrincipal implements Observador {
     public void iniciar() {
         while (modelo.obtenerEstadoPartida() == EstadoPartida.EN_CURSO
                 && modelo.obtenerJugadorEnTurno() == jugador) {
-            System.out.print("[" + jugador.getNombre() + "] Coordenada: ");
+            System.out.print("[" + jugador.getNombre() + "] Coordenada (o ABANDONAR): ");
             if (!scanner.hasNextLine()) {
                 System.exit(0);
             }
             String texto = scanner.nextLine();
+            if (texto.trim().equalsIgnoreCase("ABANDONAR")) {
+                confirmarAbandono();
+                continue;
+            }
             Coordenadas coord = convertirCoordenadas(texto);
             hacerClicEnCasilla(coord);
         }
@@ -48,6 +52,30 @@ public class PantallaPrincipal implements Observador {
     public void hacerClicEnCasilla(Coordenadas coord) {
         ultimaCoordenada = coord;
         controlador.seleccionarDisparo(coord);
+    }
+
+    /** Abandonar partida: pide confirmacion y, si el jugador acepta, avisa al controlador. */
+    private void confirmarAbandono() {
+        System.out.print("[" + jugador.getNombre() + "] Estas seguro de abandonar la partida? (S/N): ");
+        if (!scanner.hasNextLine()) {
+            System.exit(0);
+        }
+        String respuesta = scanner.nextLine().trim();
+        if (respuesta.equalsIgnoreCase("S")) {
+            controlador.abandonarPartida(jugador);
+        } else {
+            imprimir("Continuas en la partida");
+        }
+    }
+
+    private void mostrarAbandono() {
+        if (modelo.obtenerGanador() == jugador) {
+            imprimir("FELICIDADES Ganaste, el rival abandono la partida");
+            imprimir("Partida finalizada (presiona Enter para salir)");
+        } else {
+            imprimir("Abandonaste la partida. Gano " + modelo.obtenerGanador().getNombre());
+            imprimir("Partida finalizada");
+        }
     }
 
     private Coordenadas convertirCoordenadas(String texto) {
@@ -88,6 +116,11 @@ public class PantallaPrincipal implements Observador {
     }
 
     private void mostrarResultado() {
+        if (modelo.hayAbandono()) {
+            mostrarAbandono();
+            return;
+        }
+
         boolean disparoPropio = turnoAnterior == jugador;
 
         if (modelo.hayTiempoAgotado()) {

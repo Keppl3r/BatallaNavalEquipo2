@@ -25,6 +25,7 @@ public class Partida implements IPartida, IModel, Observado {
     private Jugador jugador1;
     private Jugador jugador2;
     private Jugador ganador;
+    private boolean abandono;
 
     public Partida(String nombre, Jugador jugador1, Jugador jugador2, int tiempoLimite) {
         this.nombre = nombre;
@@ -37,6 +38,7 @@ public class Partida implements IPartida, IModel, Observado {
         this.tiempoAgotado = false;
         this.ultimoDisparo = null;
         this.ganador = null;
+        this.abandono = false;
     }
 
     public void iniciar() {
@@ -48,7 +50,7 @@ public class Partida implements IPartida, IModel, Observado {
     }
 
     @Override
-    public void realizarDisparo(Coordenadas coord) {
+    public synchronized void realizarDisparo(Coordenadas coord) {
         posicionInvalida = false;
         tiempoAgotado = false;
         ultimoDisparo = null;
@@ -91,6 +93,30 @@ public class Partida implements IPartida, IModel, Observado {
         }
 
         notificarObservadores();
+    }
+
+    /**
+     * Caso de uso Abandonar partida: el jugador sale de una partida en curso
+     * y el oponente gana sin importar cuantas naves haya destruido cada uno.
+     */
+    @Override
+    public synchronized void abandonarPartida(Jugador jugador) {
+        if (estado != EstadoPartida.EN_CURSO) {
+            return;
+        }
+        posicionInvalida = false;
+        tiempoAgotado = false;
+        ultimoDisparo = null;
+
+        jugador.abandonar();
+        abandono = true;
+        finalizarPartida(obtenerOponente(jugador));
+        notificarObservadores();
+    }
+
+    @Override
+    public boolean hayAbandono() {
+        return abandono;
     }
 
     public boolean verificarFinPartida() {

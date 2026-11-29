@@ -29,4 +29,6 @@ public interface IModel {
     boolean hayTiempoAgotado();
 
     boolean esCoordenadaDentroDelTablero(Coordenadas coord);
+
+    boolean hayAbandono();
 }
