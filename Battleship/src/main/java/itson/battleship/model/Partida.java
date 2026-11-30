@@ -55,6 +55,12 @@ public class Partida implements IPartida, IModel, Observado {
     }
 
     @Override
+    public void marcarListo(Jugador jugador) {
+        jugador.marcarListo();
+        notificarObservadores();
+    }
+
+    @Override
     public void iniciarPartida() {
         cambiarEstado(EstadoPartida.ESPERANDO_TABLEROS);
         notificarObservadores();
