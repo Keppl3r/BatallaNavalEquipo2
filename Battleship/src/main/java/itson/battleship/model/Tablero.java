@@ -9,6 +9,7 @@ import itson.battleship.enums.ResultadoColocacion;
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Kevin Adrian Mendoza Moreno - 215752
  */
 public class Tablero {
 
@@ -41,7 +42,7 @@ public class Tablero {
         return true;
     }
 
-     public ResultadoColocacion colocarNave(Nave nave, Coordenadas coord) {
+    public ResultadoColocacion colocarNave(Nave nave, Coordenadas coord) {
         if (confirmado) {
             return ResultadoColocacion.TABLERO_CONFIRMADO;
         }
@@ -128,12 +129,12 @@ public class Tablero {
         confirmado = true;
         return true;
     }
-    
+
     public boolean[][] obtenerCasillasOcupadas() {
-      boolean[][] ocupadas = new boolean[filas][columnas];
-      for (int y = 0; y < filas; y++) {
-         for (int x = 0; x < columnas; x++) {
-            ocupadas[y][x] = casillas[y][x].tieneNave();
+        boolean[][] ocupadas = new boolean[filas][columnas];
+        for (int y = 0; y < filas; y++) {
+            for (int x = 0; x < columnas; x++) {
+                ocupadas[y][x] = casillas[y][x].tieneNave();
             }
         }
         return ocupadas;

@@ -14,8 +14,8 @@ import itson.battleship.red.ProxyPeer;
 
 /**
  *
- * @author Jesús Rodrigo Villegas Argüelles - 261186
- *          Kevin Adrian Mendoza Moreno - 215752
+ * @author Jesús Rodrigo Villegas Argüelles - 261186 
+ * Kevin Adrian Mendoza Moreno - 215752
  */
 public class ControladorJuego implements IControlador {
 
@@ -42,7 +42,7 @@ public class ControladorJuego implements IControlador {
         partida.limpiarTablero(jugador);
     }
 
-       public void confirmarTablero(Jugador jugador) {
+    public void confirmarTablero(Jugador jugador) {
         if (partida.confirmarTablero(jugador)) {
             proxyPeer.enviarConfirmacion(jugador);
         }

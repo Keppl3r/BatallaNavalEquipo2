@@ -12,8 +12,8 @@ import itson.battleship.enums.ResultadoColocacion;
 
 /**
  *
- * @author Jesús Rodrigo Villegas Argüelles - 261186
- *          Kevin Adrian Mendoza Moreno - 215752
+ * @author Jesús Rodrigo Villegas Argüelles - 261186 
+ * Kevin Adrian Mendoza Moreno - 215752
  */
 public class Partida implements IPartida, IModel, Observado {
 
@@ -160,7 +160,7 @@ public class Partida implements IPartida, IModel, Observado {
         }
         return ultimoDisparo.getResultado();
     }
-    
+
     @Override
     public EstadoNave obtenerEstadoNaveImpactada() {
         if (ultimoDisparo == null) {
@@ -192,7 +192,7 @@ public class Partida implements IPartida, IModel, Observado {
         Jugador oponente = obtenerOponente(turno.obtenerJugadorEnTurno());
         return oponente.getTablero().validarCoordenada(coord);
     }
-    
+
     // colocar naves 
     @Override
     public ResultadoColocacion colocarNave(Jugador jugador, Nave nave, Coordenadas coord) {
@@ -217,8 +217,8 @@ public class Partida implements IPartida, IModel, Observado {
         }
         return confirmado;
     }
-    
-      @Override
+
+    @Override
     public int obtenerNavesPendientes(Jugador jugador, String tipo) {
         return jugador.getTablero().contarNavesPendientes(tipo);
     }

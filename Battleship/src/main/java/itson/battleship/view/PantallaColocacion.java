@@ -30,14 +30,14 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-
 /**
  * Pantalla para colocar las naves
+ *
  * @author Kevin Adrian Mendoza Moreno
  */
 public class PantallaColocacion implements Observador {
-    
-     private static final String[] TIPOS = {"PortaAviones", "Crucero", "Submarino", "Barco"};
+
+    private static final String[] TIPOS = {"PortaAviones", "Crucero", "Submarino", "Barco"};
 
     private IControlador controlador;
     private IModel modelo;
@@ -65,7 +65,7 @@ public class PantallaColocacion implements Observador {
         this.jugador = jugador;
         this.orientacion = OrientacionNave.HORIZONTAL;
     }
-    
+
     public void iniciar() {
         frame = new JFrame("Coloca tus naves - " + jugador.getNombre());
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -125,14 +125,14 @@ public class PantallaColocacion implements Observador {
         frame.setLocationByPlatform(true);
         frame.setVisible(true);
     }
-    
+
     // eventos
     public void soltarNave(String tipo, OrientacionNave orientacion, Coordenadas coord) {
         ResultadoColocacion resultado = controlador.colocarNave(jugador, tipo, orientacion, coord);
         mostrarResultado(resultado, tipo);
-         if (resultado == ResultadoColocacion.NAVE_CERCA) {
-        casillas[coord.getY()][coord.getX()].setBackground(Color.RED);
-    }
+        if (resultado == ResultadoColocacion.NAVE_CERCA) {
+            casillas[coord.getY()][coord.getX()].setBackground(Color.RED);
+        }
     }
 
     public void presionarLimpiar() {
@@ -157,7 +157,7 @@ public class PantallaColocacion implements Observador {
         controlador.confirmarTablero(jugador);
     }
 
-        // observer
+    // observer
     @Override
     public void actualizarPantalla() {
         boolean listo = modelo.obtenerEstadoJugador(jugador) == EstadoJugador.LISTO;
@@ -199,7 +199,7 @@ public class PantallaColocacion implements Observador {
         if (completa) {
             mostrarMensaje("Todas las naves colocadas correctamente. Confirma tu tablero");
         } else {
-            mostrarMensaje("Pendientes: " + describirFaltantes());
+            mostrarMensaje("Debes colocar todas las naves para confirmar. Faltan: " + describirFaltantes());
         }
     }
 
@@ -234,8 +234,8 @@ public class PantallaColocacion implements Observador {
     private void mostrarMensaje(String mensaje) {
         lblMensaje.setText(mensaje);
     }
-    
-        private void seleccionarCasilla(int x, int y) {
+
+    private void seleccionarCasilla(int x, int y) {
         if (tipoSeleccionado == null) {
             mostrarMensaje("Primero elige una nave");
             return;
@@ -306,5 +306,4 @@ public class PantallaColocacion implements Observador {
         }
     }
 
-    
 }
