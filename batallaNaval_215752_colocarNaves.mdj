@@ -60523,9 +60523,9 @@
 																					},
 																					"font": "Arial;16;0",
 																					"parentStyle": true,
-																					"left": 25.2265625,
+																					"left": 27.8984375,
 																					"top": 5,
-																					"width": 221.2265625,
+																					"width": 249.9296875,
 																					"height": 16,
 																					"text": "Secuencia de análisis colocar nave"
 																				},
@@ -60539,7 +60539,7 @@
 																					"parentStyle": true,
 																					"left": 5,
 																					"top": 5,
-																					"width": 14.2265625,
+																					"width": 16.8984375,
 																					"height": 16,
 																					"text": "sd"
 																				}
@@ -62027,7 +62027,7 @@
 																					"visible": false,
 																					"font": "Arial;13;0",
 																					"parentStyle": true,
-																					"left": 66.11181640625,
+																					"left": 67.578125,
 																					"top": 277,
 																					"height": 13
 																				},
@@ -62041,7 +62041,7 @@
 																					"parentStyle": true,
 																					"left": 37,
 																					"top": 277,
-																					"width": 23.11181640625,
+																					"width": 24.578125,
 																					"height": 13,
 																					"text": "loop"
 																				},
@@ -62075,7 +62075,7 @@
 																									"parentStyle": true,
 																									"left": 52,
 																									"top": 310,
-																									"width": 143.177734375,
+																									"width": 160.18310546875,
 																									"height": 13,
 																									"text": "[hasta colocar las 11 naves]"
 																								}
@@ -108066,19 +108066,6 @@
 													"target": {
 														"$ref": "AAAAAAGiFM18ir76UYM="
 													}
-												},
-												{
-													"_type": "UMLDependency",
-													"_id": "AAAAAAGiFQvT8wgvYzY=",
-													"_parent": {
-														"$ref": "AAAAAAGiFMl4uL1/d0o="
-													},
-													"source": {
-														"$ref": "AAAAAAGiFMl4uL1/d0o="
-													},
-													"target": {
-														"$ref": "AAAAAAGiFNB1Fb/rs/E="
-													}
 												}
 											],
 											"operations": [
@@ -124035,103 +124022,6 @@
 													"propertyLabel": {
 														"$ref": "AAAAAAGiFQANSKZIpUs="
 													}
-												},
-												{
-													"_type": "UMLDependencyView",
-													"_id": "AAAAAAGiFQvT8wgxNGY=",
-													"_parent": {
-														"$ref": "AAAAAAGiFMlrQrwjRfQ="
-													},
-													"model": {
-														"$ref": "AAAAAAGiFQvT8wgvYzY="
-													},
-													"subViews": [
-														{
-															"_type": "EdgeLabelView",
-															"_id": "AAAAAAGiFQvT8wgykNE=",
-															"_parent": {
-																"$ref": "AAAAAAGiFQvT8wgxNGY="
-															},
-															"model": {
-																"$ref": "AAAAAAGiFQvT8wgvYzY="
-															},
-															"visible": false,
-															"font": "Arial;13;0",
-															"parentStyle": false,
-															"left": 1308,
-															"top": 963,
-															"height": 13,
-															"alpha": 1.5707963267948966,
-															"distance": 15,
-															"hostEdge": {
-																"$ref": "AAAAAAGiFQvT8wgxNGY="
-															},
-															"edgePosition": 1
-														},
-														{
-															"_type": "EdgeLabelView",
-															"_id": "AAAAAAGiFQvT8wgzAbM=",
-															"_parent": {
-																"$ref": "AAAAAAGiFQvT8wgxNGY="
-															},
-															"model": {
-																"$ref": "AAAAAAGiFQvT8wgvYzY="
-															},
-															"visible": null,
-															"font": "Arial;13;0",
-															"parentStyle": false,
-															"left": 1308,
-															"top": 948,
-															"height": 13,
-															"alpha": 1.5707963267948966,
-															"distance": 30,
-															"hostEdge": {
-																"$ref": "AAAAAAGiFQvT8wgxNGY="
-															},
-															"edgePosition": 1
-														},
-														{
-															"_type": "EdgeLabelView",
-															"_id": "AAAAAAGiFQvT8wg07BY=",
-															"_parent": {
-																"$ref": "AAAAAAGiFQvT8wgxNGY="
-															},
-															"model": {
-																"$ref": "AAAAAAGiFQvT8wgvYzY="
-															},
-															"visible": false,
-															"font": "Arial;13;0",
-															"parentStyle": false,
-															"left": 1308,
-															"top": 993,
-															"height": 13,
-															"alpha": -1.5707963267948966,
-															"distance": 15,
-															"hostEdge": {
-																"$ref": "AAAAAAGiFQvT8wgxNGY="
-															},
-															"edgePosition": 1
-														}
-													],
-													"font": "Arial;13;0",
-													"parentStyle": false,
-													"head": {
-														"$ref": "AAAAAAGiFNB1Fb/tCWQ="
-													},
-													"tail": {
-														"$ref": "AAAAAAGiFMl4ub2BYOc="
-													},
-													"points": "1120:918;1120:984;1496:984;1496:1133",
-													"showVisibility": true,
-													"nameLabel": {
-														"$ref": "AAAAAAGiFQvT8wgykNE="
-													},
-													"stereotypeLabel": {
-														"$ref": "AAAAAAGiFQvT8wgzAbM="
-													},
-													"propertyLabel": {
-														"$ref": "AAAAAAGiFQvT8wg07BY="
-													}
 												}
 											]
 										},
@@ -125667,9 +125557,9 @@
 																					},
 																					"font": "Arial;13;0",
 																					"parentStyle": true,
-																					"left": 24.72998046875,
+																					"left": 22.55908203125,
 																					"top": 13,
-																					"width": 163.31884765625,
+																					"width": 145.82470703125,
 																					"height": 13,
 																					"text": "secuencia componente view"
 																				},
@@ -125683,7 +125573,7 @@
 																					"parentStyle": true,
 																					"left": 5,
 																					"top": 13,
-																					"width": 13.72998046875,
+																					"width": 11.55908203125,
 																					"height": 13,
 																					"text": "sd"
 																				}
@@ -126333,7 +126223,7 @@
 																					"visible": false,
 																					"font": "Arial;13;0",
 																					"parentStyle": true,
-																					"left": 51.578125,
+																					"left": 50.11181640625,
 																					"top": 245,
 																					"height": 13
 																				},
@@ -126347,7 +126237,7 @@
 																					"parentStyle": true,
 																					"left": 21,
 																					"top": 245,
-																					"width": 24.578125,
+																					"width": 23.11181640625,
 																					"height": 13,
 																					"text": "loop"
 																				},
@@ -126381,7 +126271,7 @@
 																									"parentStyle": true,
 																									"left": 36,
 																									"top": 278,
-																									"width": 160.18310546875,
+																									"width": 143.177734375,
 																									"height": 13,
 																									"text": "[hasta colocar las 11 naves]"
 																								}
@@ -127868,7 +127758,7 @@
 																					"visible": false,
 																					"font": "Arial;13;0",
 																					"parentStyle": true,
-																					"left": 45.07177734375,
+																					"left": 43.61181640625,
 																					"top": 677,
 																					"height": 13
 																				},
@@ -127882,7 +127772,7 @@
 																					"parentStyle": true,
 																					"left": 21,
 																					"top": 677,
-																					"width": 18.07177734375,
+																					"width": 16.61181640625,
 																					"height": 13,
 																					"text": "opt"
 																				},
@@ -127916,7 +127806,7 @@
 																									"parentStyle": true,
 																									"left": 36,
 																									"top": 710,
-																									"width": 103.3271484375,
+																									"width": 97.82373046875,
 																									"height": 13,
 																									"text": "[presiona Limpiar]"
 																								}
@@ -137889,9 +137779,9 @@
 																					},
 																					"font": "Arial;13;0",
 																					"parentStyle": true,
-																					"left": 32.72998046875,
+																					"left": 30.55908203125,
 																					"top": 13,
-																					"width": 156.1015625,
+																					"width": 137.15380859375,
 																					"height": 13,
 																					"text": "secuencia componente red"
 																				},
@@ -137905,7 +137795,7 @@
 																					"parentStyle": true,
 																					"left": 13,
 																					"top": 13,
-																					"width": 13.72998046875,
+																					"width": 11.55908203125,
 																					"height": 13,
 																					"text": "sd"
 																				}
