@@ -70,8 +70,11 @@ public class PantallaLobby implements Observador {
         if (esHost(jugadores)) {
             if (botonHabilitado(jugadores)) {
                 imprimir("Iniciar partida habilitado");
-            } else {
+            } else if (jugadores.size() < 2) {
                 imprimir("Iniciar partida deshabilitado");
+            } else {
+                imprimir("Iniciar partida deshabilitado, " + jugadores.get(1).getNombre()
+                        + " debe presionar Listo para poder iniciar la partida");
             }
         }
     }
