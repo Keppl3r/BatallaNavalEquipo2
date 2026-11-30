@@ -41,6 +41,10 @@ public class Jugador {
         estado = EstadoJugador.ABANDONADO;
     }
 
+    public void marcarListo() {
+        estado = EstadoJugador.LISTO;
+    }
+
     public boolean estaListo() {
         return estado == EstadoJugador.LISTO;
     }
