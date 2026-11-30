@@ -130,6 +130,9 @@ public class PantallaColocacion implements Observador {
     public void soltarNave(String tipo, OrientacionNave orientacion, Coordenadas coord) {
         ResultadoColocacion resultado = controlador.colocarNave(jugador, tipo, orientacion, coord);
         mostrarResultado(resultado, tipo);
+         if (resultado == ResultadoColocacion.NAVE_CERCA) {
+        casillas[coord.getY()][coord.getX()].setBackground(Color.RED);
+    }
     }
 
     public void presionarLimpiar() {
