@@ -45,6 +45,9 @@ public class MainIniciarPartida {
             String opcion = scanner.nextLine().trim();
             if (opcion.equals("1")) {
                 pantallaHost.hacerClicEnIniciarPartida();
+                if (partida.obtenerEstadoPartida() == EstadoPartida.ESPERANDO_JUGADOR) {
+                    System.out.println("Para iniciar la partida, " + rival.getNombre() + " debe presionar Listo");
+                }
             } else if (opcion.equals("2")) {
                 pantallaRival.hacerClicEnListo();
             } else {
