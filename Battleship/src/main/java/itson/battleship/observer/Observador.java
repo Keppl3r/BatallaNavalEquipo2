@@ -6,5 +6,5 @@ package itson.battleship.observer;
  */
 public interface Observador {
 
-    void actualizarPantalla();
+    void actualizar();
 }

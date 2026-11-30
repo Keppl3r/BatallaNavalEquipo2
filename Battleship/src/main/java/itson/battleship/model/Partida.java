@@ -17,6 +17,7 @@ public class Partida implements IPartida, IModel, Observado {
 
     private EstadoPartida estado;
     private String nombre;
+    private String codigo;
     private boolean posicionInvalida;
     private boolean tiempoAgotado;
     private Disparo ultimoDisparo;
@@ -37,6 +38,40 @@ public class Partida implements IPartida, IModel, Observado {
         this.tiempoAgotado = false;
         this.ultimoDisparo = null;
         this.ganador = null;
+    }
+
+    public Partida(String nombre, String codigo, Jugador host, Jugador rival, int tiempoLimite) {
+        this.nombre = nombre;
+        this.codigo = codigo;
+        this.jugador1 = host;
+        this.jugador2 = rival;
+        this.estado = EstadoPartida.ESPERANDO_JUGADOR;
+        this.observadores = new ArrayList<>();
+        this.turno = new Turno(host, rival, tiempoLimite);
+        this.posicionInvalida = false;
+        this.tiempoAgotado = false;
+        this.ultimoDisparo = null;
+        this.ganador = null;
+    }
+
+    @Override
+    public void iniciarPartida() {
+        cambiarEstado(EstadoPartida.ESPERANDO_TABLEROS);
+        notificarObservadores();
+    }
+
+    @Override
+    public boolean jugadoresListos() {
+        if (jugador1 == null || jugador2 == null) {
+            return false;
+        }
+        boolean hostListo = jugador1.estaListo();
+        boolean rivalListo = jugador2.estaListo();
+        return hostListo && rivalListo;
+    }
+
+    private void cambiarEstado(EstadoPartida estado) {
+        this.estado = estado;
     }
 
     public void iniciar() {
@@ -127,7 +162,7 @@ public class Partida implements IPartida, IModel, Observado {
     @Override
     public void notificarObservadores() {
         for (Observador observador : observadores) {
-            observador.actualizarPantalla();
+            observador.actualizar();
         }
     }
 
@@ -183,6 +218,23 @@ public class Partida implements IPartida, IModel, Observado {
     @Override
     public boolean hayTiempoAgotado() {
         return tiempoAgotado;
+    }
+
+    @Override
+    public String obtenerCodigo() {
+        return codigo;
+    }
+
+    @Override
+    public List<Jugador> obtenerJugadores() {
+        List<Jugador> jugadores = new ArrayList<>();
+        if (jugador1 != null) {
+            jugadores.add(jugador1);
+        }
+        if (jugador2 != null) {
+            jugadores.add(jugador2);
+        }
+        return jugadores;
     }
 
     @Override
