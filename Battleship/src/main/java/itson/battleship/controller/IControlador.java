@@ -9,4 +9,6 @@ import itson.battleship.model.Coordenadas;
 public interface IControlador {
 
     void seleccionarDisparo(Coordenadas coord);
+
+    void iniciarPartida();
 }
