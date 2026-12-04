@@ -3,6 +3,7 @@ package itson.battleship.model;
 import itson.battleship.enums.ResultadoDisparo;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.EstadoNave;
+import java.util.List;
 
 /**
  *
@@ -29,4 +30,8 @@ public interface IModel {
     boolean hayTiempoAgotado();
 
     boolean esCoordenadaDentroDelTablero(Coordenadas coord);
+
+    String obtenerCodigo();
+
+    List<Jugador> obtenerJugadores();
 }
