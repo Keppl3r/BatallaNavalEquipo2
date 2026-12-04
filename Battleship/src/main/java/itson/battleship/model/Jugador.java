@@ -21,13 +21,6 @@ public class Jugador {
         this.estado = EstadoJugador.CONFIGURANDO;
     }
 
-    public Jugador(String nombre, ColorJugador color) {
-        this.nombre = nombre;
-        this.color = color;
-        this.tablero = null;
-        this.estado = EstadoJugador.CONFIGURANDO;
-    }
-
     public void personalizar(String nombre, ColorJugador color) {
         this.nombre = nombre;
         this.color = color;
@@ -39,14 +32,6 @@ public class Jugador {
 
     public void abandonar() {
         estado = EstadoJugador.ABANDONADO;
-    }
-
-    public void marcarListo() {
-        estado = EstadoJugador.LISTO;
-    }
-
-    public boolean estaListo() {
-        return estado == EstadoJugador.LISTO;
     }
 
     public void setEstado(EstadoJugador estado) {
