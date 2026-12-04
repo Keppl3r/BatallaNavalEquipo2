@@ -1,7 +1,6 @@
 package itson.battleship.controller;
 
 import itson.battleship.model.Coordenadas;
-import itson.battleship.model.Jugador;
 
 /**
  *
@@ -10,8 +9,4 @@ import itson.battleship.model.Jugador;
 public interface IControlador {
 
     void seleccionarDisparo(Coordenadas coord);
-
-    void marcarListo(Jugador jugador);
-
-    void iniciarPartida();
 }
