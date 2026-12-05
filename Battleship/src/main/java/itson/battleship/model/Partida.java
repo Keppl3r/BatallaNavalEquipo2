@@ -8,15 +8,18 @@ import itson.battleship.observer.Observado;
 import itson.battleship.observer.Observador;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  *
- * @author Jesús Rodrigo Villegas Argüelles - 261186
+ * @author Jonatan Castelo - 107624
+ * 
  */
 public class Partida implements IPartida, IModel, Observado {
 
     private EstadoPartida estado;
     private String nombre;
+    private String codigo;
     private boolean posicionInvalida;
     private boolean tiempoAgotado;
     private Disparo ultimoDisparo;
@@ -25,6 +28,23 @@ public class Partida implements IPartida, IModel, Observado {
     private Jugador jugador1;
     private Jugador jugador2;
     private Jugador ganador;
+    private boolean codigoInvalido;
+    private boolean partidaLlena;
+    private int tiempoLimite;
+
+    public Partida(String nombre, int tiempoLimite) {
+        this.nombre = nombre;
+        this.tiempoLimite = tiempoLimite;
+        this.codigo = generarCodigo();
+        this.estado = EstadoPartida.ESPERANDO_JUGADOR;
+        this.observadores = new ArrayList<>();
+        this.posicionInvalida = false;
+        this.tiempoAgotado = false;
+        this.codigoInvalido = false;
+        this.partidaLlena = false;
+        this.ultimoDisparo = null;
+        this.ganador = null;
+    }
 
     public Partida(String nombre, Jugador jugador1, Jugador jugador2, int tiempoLimite) {
         this.nombre = nombre;
@@ -45,6 +65,45 @@ public class Partida implements IPartida, IModel, Observado {
         jugador1.setEstado(EstadoJugador.JUGANDO);
         jugador2.setEstado(EstadoJugador.JUGANDO);
         estado = EstadoPartida.EN_CURSO;
+    }
+
+    private String generarCodigo() {
+        String letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        Random random = new Random();
+        String nuevoCodigo = "";
+        for (int i = 0; i < 5; i++) {
+            nuevoCodigo += letras.charAt(random.nextInt(letras.length()));
+        }
+        return nuevoCodigo;
+    }
+
+    @Override
+    public void crearPartida(Jugador host) {
+        jugador1 = host;
+        estado = EstadoPartida.ESPERANDO_JUGADOR;
+        notificarObservadores();
+    }
+
+    @Override
+    public void unirsePartida(Jugador rival, String codigo) {
+        codigoInvalido = false;
+        partidaLlena = false;
+
+        if (!this.codigo.equalsIgnoreCase(codigo.trim())) {
+            codigoInvalido = true;
+            notificarObservadores();
+            return;
+        }
+
+        if (jugador2 != null) {
+            partidaLlena = true;
+            notificarObservadores();
+            return;
+        }
+
+        jugador2 = rival;
+        turno = new Turno(jugador1, jugador2, tiempoLimite);
+        notificarObservadores();
     }
 
     @Override
@@ -127,7 +186,7 @@ public class Partida implements IPartida, IModel, Observado {
     @Override
     public void notificarObservadores() {
         for (Observador observador : observadores) {
-            observador.actualizarPantalla();
+            observador.actualizar();
         }
     }
 
@@ -181,8 +240,35 @@ public class Partida implements IPartida, IModel, Observado {
     }
 
     @Override
+    public boolean hayCodigoInvalido() {
+        return codigoInvalido;
+    }
+
+    @Override
+    public boolean hayPartidaLlena() {
+        return partidaLlena;
+    }
+
+    @Override
     public boolean hayTiempoAgotado() {
         return tiempoAgotado;
+    }
+
+    @Override
+    public String obtenerCodigo() {
+        return codigo;
+    }
+
+    @Override
+    public List<Jugador> obtenerJugadores() {
+        List<Jugador> jugadores = new ArrayList<>();
+        if (jugador1 != null) {
+            jugadores.add(jugador1);
+        }
+        if (jugador2 != null) {
+            jugadores.add(jugador2);
+        }
+        return jugadores;
     }
 
     @Override

@@ -3,14 +3,20 @@ package itson.battleship.model;
 import itson.battleship.enums.ResultadoDisparo;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.EstadoNave;
+import java.util.List;
 
 /**
  *
- * @author Jesús Rodrigo Villegas Argüelles - 261186
+ * @author Jonatan Castelo - 107624
+ * 
  */
 public interface IModel {
 
     EstadoPartida obtenerEstadoPartida();
+
+    boolean hayCodigoInvalido();
+
+    boolean hayPartidaLlena();
 
     Jugador obtenerGanador();
 
@@ -29,4 +35,8 @@ public interface IModel {
     boolean hayTiempoAgotado();
 
     boolean esCoordenadaDentroDelTablero(Coordenadas coord);
+
+    String obtenerCodigo();
+
+    List<Jugador> obtenerJugadores();
 }
