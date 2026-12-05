@@ -12,7 +12,8 @@ import java.util.Scanner;
 
 /**
  *
- * @author Jesús Rodrigo Villegas Argüelles - 261186
+ * @author Jonatan Castelo - 107624
+ * 
  */
 public class PantallaPrincipal implements Observador {
 
@@ -82,7 +83,7 @@ public class PantallaPrincipal implements Observador {
     }
 
     @Override
-    public void actualizarPantalla() {
+    public void actualizar() {
         mostrarResultado();
         turnoAnterior = modelo.obtenerJugadorEnTurno();
     }
