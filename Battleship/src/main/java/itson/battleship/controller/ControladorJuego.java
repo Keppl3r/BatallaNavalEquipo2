@@ -1,6 +1,7 @@
 package itson.battleship.controller;
 
 import itson.battleship.model.Coordenadas;
+import itson.battleship.model.Jugador;
 import itson.battleship.model.IPartida;
 
 /**
@@ -13,6 +14,16 @@ public class ControladorJuego implements IControlador {
 
     public ControladorJuego(IPartida partida) {
         this.partida = partida;
+    }
+
+    @Override
+    public void crearPartida(Jugador host) {
+        partida.crearPartida(host);
+    }
+
+    @Override
+    public void unirsePartida(Jugador rival, String codigo) {
+        partida.unirsePartida(rival, codigo);
     }
 
     @Override
