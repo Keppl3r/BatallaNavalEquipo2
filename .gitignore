@@ -1,0 +1,9 @@
+# compilados de Maven / NetBeans
+target/
+nbproject/private/
+*.class
+
+# IDEs
+.idea/
+*.iml
+.vscode/
