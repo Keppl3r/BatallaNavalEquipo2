@@ -2,6 +2,7 @@ package itson.battleship.model;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Random;
 
 /**
  *
@@ -25,7 +26,12 @@ public class Turno {
     }
 
     public void seleccionarPrimerTurno() {
-        jugadorEnTurno = jugador1;
+        Random random = new Random();
+        if (random.nextBoolean()) {
+            jugadorEnTurno = jugador1;
+        } else {
+            jugadorEnTurno = jugador2;
+        }
     }
 
     public void iniciarTiempo() {
