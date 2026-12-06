@@ -1,8 +1,10 @@
 package itson.battleship.controller;
 
 import itson.battleship.model.Coordenadas;
+import itson.battleship.model.IModel;
 import itson.battleship.model.IPartida;
 import itson.battleship.model.Jugador;
+import itson.battleship.network.DatosPartida;
 import itson.battleship.proxy.INotificadorRival;
 
 /**
@@ -12,14 +14,16 @@ import itson.battleship.proxy.INotificadorRival;
 public class ControladorJuego implements IControlador {
 
     private IPartida partida;
+    private IModel modelo;
     private INotificadorRival notificadorRival;
 
     public ControladorJuego(IPartida partida) {
         this.partida = partida;
     }
 
-    public ControladorJuego(IPartida partida, INotificadorRival notificadorRival) {
+    public ControladorJuego(IPartida partida, IModel modelo, INotificadorRival notificadorRival) {
         this.partida = partida;
+        this.modelo = modelo;
         this.notificadorRival = notificadorRival;
     }
 
@@ -31,6 +35,9 @@ public class ControladorJuego implements IControlador {
     @Override
     public void marcarListo(Jugador jugador) {
         partida.marcarListo(jugador);
+        if (notificadorRival != null) {
+            notificadorRival.enviarResultado(DatosPartida.desdeModelo(modelo));
+        }
     }
 
     @Override
