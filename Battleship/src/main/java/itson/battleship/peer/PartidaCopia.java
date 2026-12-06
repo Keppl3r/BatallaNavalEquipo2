@@ -4,12 +4,14 @@ import itson.battleship.enums.EstadoJugador;
 import itson.battleship.enums.EstadoNave;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.MarcaCasilla;
+import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.enums.ResultadoDisparo;
 import itson.battleship.model.ConteoNaves;
 import itson.battleship.model.Coordenadas;
 import itson.battleship.model.ICopiaPartida;
 import itson.battleship.model.IModel;
 import itson.battleship.model.Jugador;
+import itson.battleship.model.Nave;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.observer.Observado;
 import itson.battleship.observer.Observador;
@@ -83,6 +85,35 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
             return false;
         }
         return true;
+    }
+
+    @Override
+    public ResultadoColocacion colocarNave(Jugador jugador, Nave nave, Coordenadas coord) {
+        ResultadoColocacion resultado = jugadorLocal.getTablero().colocarNave(nave, coord);
+        if (resultado == ResultadoColocacion.COLOCADA) {
+            notificarObservadores();
+        }
+        return resultado;
+    }
+
+    @Override
+    public void limpiarTablero(Jugador jugador) {
+        jugadorLocal.getTablero().limpiar();
+        notificarObservadores();
+    }
+
+    @Override
+    public boolean confirmarTablero(Jugador jugador) {
+        boolean confirmado = jugadorLocal.confirmarTablero();
+        if (confirmado) {
+            notificarObservadores();
+        }
+        return confirmado;
+    }
+
+    @Override
+    public List<Nave> obtenerFlota() {
+        return jugadorLocal.getTablero().getNaves();
     }
 
     @Override
