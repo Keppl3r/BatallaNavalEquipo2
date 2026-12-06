@@ -11,6 +11,7 @@ import java.util.List;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
+ *          David Duarte - 228615
  */
 public interface IModel {
 
@@ -57,4 +58,14 @@ public interface IModel {
     boolean ambosConfirmaron();
 
     EstadoJugador obtenerEstadoJugador(Jugador jugador);
+
+    boolean haElegidoNombre(Jugador jugador);
+
+    boolean haElegidoColor(Jugador jugador);
+
+    boolean hayNombreInvalido(Jugador jugador);
+
+    boolean hayColorInvalido(Jugador jugador);
+
+    boolean perfilConfirmado(Jugador jugador);
 }

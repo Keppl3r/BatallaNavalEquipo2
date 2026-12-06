@@ -1,5 +1,6 @@
 package itson.battleship.model;
 
+import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.ResultadoDisparo;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.EstadoJugador;
@@ -16,6 +17,7 @@ import java.util.List;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
+ *          David Duarte - 228615
  */
 public class Partida implements IPartida, IModel, Observado {
 
@@ -35,6 +37,8 @@ public class Partida implements IPartida, IModel, Observado {
     private Jugador ganador;
     private Jugador tirador;
     private Coordenadas coordenadaDisparo;
+    private ConfiguracionPerfil perfil1;
+    private ConfiguracionPerfil perfil2;
 
     public Partida(String nombre, Jugador jugador1, Jugador jugador2, int tiempoLimite) {
         this.nombre = nombre;
@@ -50,6 +54,8 @@ public class Partida implements IPartida, IModel, Observado {
         this.ganador = null;
         this.tirador = null;
         this.coordenadaDisparo = null;
+        this.perfil1 = new ConfiguracionPerfil(jugador1);
+        this.perfil2 = new ConfiguracionPerfil(jugador2);
     }
 
     public Partida(String nombre, String codigo, Jugador host, Jugador rival, int tiempoLimite) {
@@ -66,6 +72,8 @@ public class Partida implements IPartida, IModel, Observado {
         this.ganador = null;
         this.tirador = null;
         this.coordenadaDisparo = null;
+        this.perfil1 = new ConfiguracionPerfil(host);
+        this.perfil2 = new ConfiguracionPerfil(rival);
     }
 
     @Override
@@ -464,5 +472,58 @@ public class Partida implements IPartida, IModel, Observado {
     @Override
     public EstadoJugador obtenerEstadoJugador(Jugador jugador) {
         return jugador.getEstado();
+    }
+
+    @Override
+    public void cambiarNombre(Jugador jugador, String nombre) {
+        perfilDe(jugador).cambiarNombre(nombre);
+        notificarObservadores();
+    }
+
+    @Override
+    public void seleccionarColor(Jugador jugador, ColorJugador color) {
+        perfilDe(jugador).seleccionarColor(color);
+        notificarObservadores();
+    }
+
+    @Override
+    public boolean confirmarPerfil(Jugador jugador) {
+        boolean confirmado = perfilDe(jugador).confirmarPerfil();
+        if (confirmado) {
+            notificarObservadores();
+        }
+        return confirmado;
+    }
+
+    @Override
+    public boolean haElegidoNombre(Jugador jugador) {
+        return perfilDe(jugador).haElegidoNombre();
+    }
+
+    @Override
+    public boolean haElegidoColor(Jugador jugador) {
+        return perfilDe(jugador).haElegidoColor();
+    }
+
+    @Override
+    public boolean hayNombreInvalido(Jugador jugador) {
+        return perfilDe(jugador).hayNombreInvalido();
+    }
+
+    @Override
+    public boolean hayColorInvalido(Jugador jugador) {
+        return perfilDe(jugador).hayColorInvalido();
+    }
+
+    @Override
+    public boolean perfilConfirmado(Jugador jugador) {
+        return perfilDe(jugador).estaConfirmado();
+    }
+
+    private ConfiguracionPerfil perfilDe(Jugador jugador) {
+        if (jugador == jugador1) {
+            return perfil1;
+        }
+        return perfil2;
     }
 }

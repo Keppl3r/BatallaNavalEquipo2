@@ -1,5 +1,6 @@
 package itson.battleship.model;
 
+import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.network.DatosPartida;
 
@@ -7,6 +8,7 @@ import itson.battleship.network.DatosPartida;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
+ *          David Duarte - 228615
  */
 public interface IPartida {
 
@@ -31,4 +33,10 @@ public interface IPartida {
     boolean ambosConfirmaron();
 
     void iniciar();
+
+    void cambiarNombre(Jugador jugador, String nombre);
+
+    void seleccionarColor(Jugador jugador, ColorJugador color);
+
+    boolean confirmarPerfil(Jugador jugador);
 }

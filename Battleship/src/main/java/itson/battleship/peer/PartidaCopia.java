@@ -1,11 +1,13 @@
 package itson.battleship.peer;
 
+import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.EstadoJugador;
 import itson.battleship.enums.EstadoNave;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.MarcaCasilla;
 import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.enums.ResultadoDisparo;
+import itson.battleship.model.ConfiguracionPerfil;
 import itson.battleship.model.ConteoNaves;
 import itson.battleship.model.Coordenadas;
 import itson.battleship.model.ICopiaPartida;
@@ -22,6 +24,7 @@ import java.util.List;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
+ *          David Duarte - 228615
  */
 public class PartidaCopia implements ICopiaPartida, IModel, Observado {
 
@@ -33,6 +36,7 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
     private long recibidoEn;
     private boolean posicionInvalida;
     private List<Observador> observadores;
+    private ConfiguracionPerfil perfilLocal;
 
     public PartidaCopia(Jugador jugadorLocal) {
         this.jugadorLocal = jugadorLocal;
@@ -40,6 +44,7 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
         this.datos = null;
         this.posicionInvalida = false;
         this.observadores = new ArrayList<>();
+        this.perfilLocal = new ConfiguracionPerfil(jugadorLocal);
     }
 
     @Override
@@ -349,5 +354,51 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
     @Override
     public EstadoJugador obtenerEstadoJugador(Jugador jugador) {
         return jugador.getEstado();
+    }
+
+    @Override
+    public void cambiarNombre(Jugador jugador, String nombre) {
+        perfilLocal.cambiarNombre(nombre);
+        notificarObservadores();
+    }
+
+    @Override
+    public void seleccionarColor(Jugador jugador, ColorJugador color) {
+        perfilLocal.seleccionarColor(color);
+        notificarObservadores();
+    }
+
+    @Override
+    public boolean confirmarPerfil(Jugador jugador) {
+        boolean confirmado = perfilLocal.confirmarPerfil();
+        if (confirmado) {
+            notificarObservadores();
+        }
+        return confirmado;
+    }
+
+    @Override
+    public boolean haElegidoNombre(Jugador jugador) {
+        return jugador == jugadorLocal && perfilLocal.haElegidoNombre();
+    }
+
+    @Override
+    public boolean haElegidoColor(Jugador jugador) {
+        return jugador == jugadorLocal && perfilLocal.haElegidoColor();
+    }
+
+    @Override
+    public boolean hayNombreInvalido(Jugador jugador) {
+        return jugador == jugadorLocal && perfilLocal.hayNombreInvalido();
+    }
+
+    @Override
+    public boolean hayColorInvalido(Jugador jugador) {
+        return jugador == jugadorLocal && perfilLocal.hayColorInvalido();
+    }
+
+    @Override
+    public boolean perfilConfirmado(Jugador jugador) {
+        return jugador == jugadorLocal && perfilLocal.estaConfirmado();
     }
 }

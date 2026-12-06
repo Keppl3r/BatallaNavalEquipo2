@@ -1,5 +1,6 @@
 package itson.battleship.model;
 
+import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.network.DatosPartida;
 import java.util.List;
@@ -20,4 +21,10 @@ public interface ICopiaPartida {
     boolean confirmarTablero(Jugador jugador);
 
     List<Nave> obtenerFlota();
+
+    void cambiarNombre(Jugador jugador, String nombre);
+
+    void seleccionarColor(Jugador jugador, ColorJugador color);
+
+    boolean confirmarPerfil(Jugador jugador);
 }
