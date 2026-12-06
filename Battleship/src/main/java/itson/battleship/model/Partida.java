@@ -4,6 +4,8 @@ import itson.battleship.enums.ResultadoDisparo;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.EstadoJugador;
 import itson.battleship.enums.EstadoNave;
+import itson.battleship.enums.MarcaCasilla;
+import itson.battleship.network.DatosPartida;
 import itson.battleship.observer.Observado;
 import itson.battleship.observer.Observador;
 import java.util.ArrayList;
@@ -15,6 +17,9 @@ import java.util.List;
  */
 public class Partida implements IPartida, IModel, Observado {
 
+    private static final int TAMANO_TABLERO = 10;
+    private static final String[] TIPOS_NAVE = {"PortaAviones", "Crucero", "Submarino", "Barco"};
+
     private EstadoPartida estado;
     private String nombre;
     private boolean posicionInvalida;
@@ -25,6 +30,8 @@ public class Partida implements IPartida, IModel, Observado {
     private Jugador jugador1;
     private Jugador jugador2;
     private Jugador ganador;
+    private Jugador tirador;
+    private Coordenadas coordenadaDisparo;
 
     public Partida(String nombre, Jugador jugador1, Jugador jugador2, int tiempoLimite) {
         this.nombre = nombre;
@@ -37,6 +44,8 @@ public class Partida implements IPartida, IModel, Observado {
         this.tiempoAgotado = false;
         this.ultimoDisparo = null;
         this.ganador = null;
+        this.tirador = null;
+        this.coordenadaDisparo = null;
     }
 
     public void iniciar() {
@@ -48,38 +57,31 @@ public class Partida implements IPartida, IModel, Observado {
     }
 
     @Override
-    public void realizarDisparo(Coordenadas coord) {
-        posicionInvalida = false;
-        tiempoAgotado = false;
-        ultimoDisparo = null;
-
+    public DatosPartida realizarDisparo(Coordenadas coord) {
+        limpiarUltimaAccion();
         if (estado != EstadoPartida.EN_CURSO) {
-            return;
+            return obtenerDatos();
         }
-
         Jugador atacante = turno.obtenerJugadorEnTurno();
         Jugador oponente = obtenerOponente(atacante);
         Tablero tableroOponente = oponente.getTablero();
-
+        tirador = atacante;
+        coordenadaDisparo = coord;
         if (!turno.validarTiempoTurno()) {
             tiempoAgotado = true;
             turno.cambiarTurno();
             notificarObservadores();
-            return;
+            return obtenerDatos();
         }
-
         Disparo disparo = new Disparo(coord, tableroOponente);
-
         if (!disparo.validarPosicion()) {
             marcarPosicionInvalida();
             notificarObservadores();
-            return;
+            return obtenerDatos();
         }
-
         disparo.evaluarDisparo();
         tableroOponente.marcarCasilla(coord);
         ultimoDisparo = disparo;
-
         if (disparo.getResultado() == ResultadoDisparo.IMPACTO) {
             if (verificarFinPartida()) {
                 finalizarPartida(atacante);
@@ -89,8 +91,38 @@ public class Partida implements IPartida, IModel, Observado {
         } else {
             turno.cambiarTurno();
         }
-
         notificarObservadores();
+        return obtenerDatos();
+    }
+
+    @Override
+    public DatosPartida revisarTiempo() {
+        if (estado != EstadoPartida.EN_CURSO || turno.validarTiempoTurno()) {
+            return null;
+        }
+        limpiarUltimaAccion();
+        tirador = turno.obtenerJugadorEnTurno();
+        tiempoAgotado = true;
+        turno.cambiarTurno();
+        notificarObservadores();
+        return obtenerDatos();
+    }
+
+    public DatosPartida obtenerDatos() {
+        String nombreGanador = "";
+        if (ganador != null) {
+            nombreGanador = ganador.getNombre();
+        }
+        String nombreTirador = "";
+        if (tirador != null) {
+            nombreTirador = tirador.getNombre();
+        }
+        return new DatosPartida(estado, jugador1.getNombre(), jugador2.getNombre(),
+                turno.obtenerJugadorEnTurno().getNombre(), nombreGanador, obtenerTiempoRestante(),
+                obtenerResultadoDisparo(), obtenerEstadoNaveImpactada(), obtenerTipoNaveImpactada(),
+                coordenadaDisparo, nombreTirador, posicionInvalida, tiempoAgotado,
+                ocultarNaves(obtenerTablero(jugador1)), ocultarNaves(obtenerTablero(jugador2)),
+                obtenerMarcador(jugador1), obtenerMarcador(jugador2));
     }
 
     public boolean verificarFinPartida() {
@@ -107,11 +139,33 @@ public class Partida implements IPartida, IModel, Observado {
         posicionInvalida = true;
     }
 
+    private void limpiarUltimaAccion() {
+        posicionInvalida = false;
+        tiempoAgotado = false;
+        ultimoDisparo = null;
+        tirador = null;
+        coordenadaDisparo = null;
+    }
+
     private Jugador obtenerOponente(Jugador jugador) {
         if (jugador == jugador1) {
             return jugador2;
         }
         return jugador1;
+    }
+
+    private MarcaCasilla[][] ocultarNaves(MarcaCasilla[][] marcas) {
+        MarcaCasilla[][] sinNaves = new MarcaCasilla[TAMANO_TABLERO][TAMANO_TABLERO];
+        for (int y = 0; y < TAMANO_TABLERO; y++) {
+            for (int x = 0; x < TAMANO_TABLERO; x++) {
+                if (marcas[y][x] == MarcaCasilla.NAVE) {
+                    sinNaves[y][x] = MarcaCasilla.VACIA;
+                } else {
+                    sinNaves[y][x] = marcas[y][x];
+                }
+            }
+        }
+        return sinNaves;
     }
 
     @Override
@@ -158,7 +212,12 @@ public class Partida implements IPartida, IModel, Observado {
         }
         return ultimoDisparo.getResultado();
     }
-    
+
+    @Override
+    public Coordenadas obtenerCoordenadaDisparo() {
+        return coordenadaDisparo;
+    }
+
     @Override
     public EstadoNave obtenerEstadoNaveImpactada() {
         if (ultimoDisparo == null) {
@@ -189,5 +248,86 @@ public class Partida implements IPartida, IModel, Observado {
     public boolean esCoordenadaDentroDelTablero(Coordenadas coord) {
         Jugador oponente = obtenerOponente(turno.obtenerJugadorEnTurno());
         return oponente.getTablero().validarCoordenada(coord);
+    }
+
+    @Override
+    public List<Jugador> obtenerJugadores() {
+        List<Jugador> jugadores = new ArrayList<>();
+        jugadores.add(jugador1);
+        jugadores.add(jugador2);
+        return jugadores;
+    }
+
+    @Override
+    public Jugador obtenerTirador() {
+        return tirador;
+    }
+
+    @Override
+    public MarcaCasilla[][] obtenerTablero(Jugador jugador) {
+        Tablero tablero = jugador.getTablero();
+        MarcaCasilla[][] marcas = new MarcaCasilla[TAMANO_TABLERO][TAMANO_TABLERO];
+        for (int y = 0; y < TAMANO_TABLERO; y++) {
+            for (int x = 0; x < TAMANO_TABLERO; x++) {
+                Casilla casilla = tablero.getCasilla(new Coordenadas(x, y));
+                marcas[y][x] = calcularMarca(casilla);
+            }
+        }
+        return marcas;
+    }
+
+    private MarcaCasilla calcularMarca(Casilla casilla) {
+        if (!casilla.estaDisparada()) {
+            if (casilla.tieneNave()) {
+                return MarcaCasilla.NAVE;
+            }
+            return MarcaCasilla.VACIA;
+        }
+        if (!casilla.tieneNave()) {
+            return MarcaCasilla.AGUA;
+        }
+        if (casilla.getNave().estaHundida()) {
+            return MarcaCasilla.HUNDIDA;
+        }
+        return MarcaCasilla.IMPACTO;
+    }
+
+    @Override
+    public List<ConteoNaves> obtenerMarcador(Jugador jugador) {
+        List<Nave> naves = buscarNaves(jugador.getTablero());
+        List<ConteoNaves> marcador = new ArrayList<>();
+        for (String tipo : TIPOS_NAVE) {
+            int total = 0;
+            int sinDanos = 0;
+            int averiadas = 0;
+            int hundidas = 0;
+            for (Nave nave : naves) {
+                if (nave.getTipo().equals(tipo)) {
+                    total++;
+                    if (nave.getEstado() == EstadoNave.HUNDIDA) {
+                        hundidas++;
+                    } else if (nave.getEstado() == EstadoNave.AVERIADA) {
+                        averiadas++;
+                    } else {
+                        sinDanos++;
+                    }
+                }
+            }
+            marcador.add(new ConteoNaves(tipo, total, sinDanos, averiadas, hundidas));
+        }
+        return marcador;
+    }
+
+    private List<Nave> buscarNaves(Tablero tablero) {
+        List<Nave> naves = new ArrayList<>();
+        for (int y = 0; y < TAMANO_TABLERO; y++) {
+            for (int x = 0; x < TAMANO_TABLERO; x++) {
+                Nave nave = tablero.buscarNaveEnCasilla(new Coordenadas(x, y));
+                if (nave != null && !naves.contains(nave)) {
+                    naves.add(nave);
+                }
+            }
+        }
+        return naves;
     }
 }

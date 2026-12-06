@@ -3,6 +3,8 @@ package itson.battleship.model;
 import itson.battleship.enums.ResultadoDisparo;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.EstadoNave;
+import itson.battleship.enums.MarcaCasilla;
+import java.util.List;
 
 /**
  *
@@ -20,6 +22,8 @@ public interface IModel {
 
     ResultadoDisparo obtenerResultadoDisparo();
 
+    Coordenadas obtenerCoordenadaDisparo();
+
     EstadoNave obtenerEstadoNaveImpactada();
 
     String obtenerTipoNaveImpactada();
@@ -29,4 +33,12 @@ public interface IModel {
     boolean hayTiempoAgotado();
 
     boolean esCoordenadaDentroDelTablero(Coordenadas coord);
+
+    List<Jugador> obtenerJugadores();
+
+    Jugador obtenerTirador();
+
+    MarcaCasilla[][] obtenerTablero(Jugador jugador);
+
+    List<ConteoNaves> obtenerMarcador(Jugador jugador);
 }

@@ -1,10 +1,14 @@
 package itson.battleship.model;
 
+import itson.battleship.network.DatosPartida;
+
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  */
 public interface IPartida {
 
-    void realizarDisparo(Coordenadas coord);
+    DatosPartida realizarDisparo(Coordenadas coord);
+
+    DatosPartida revisarTiempo();
 }
