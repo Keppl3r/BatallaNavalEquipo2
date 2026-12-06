@@ -28,11 +28,13 @@ import javax.swing.border.EmptyBorder;
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          David Duarte - 228615
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public class PantallaPersonalizarFlota extends JFrame implements Observador {
 
     private static final int[] X_COLORES = {277, 358, 439, 520};
 
+    private IConectorPeer conectorPeer;
     private IControlador controlador;
     private IModel modelo;
     private Jugador jugador;
@@ -190,7 +192,7 @@ public class PantallaPersonalizarFlota extends JFrame implements Observador {
 
     public void hacerClicEnRegresar() {
         controlador.abandonarPartida(jugador);
-        salir();
+        volverAlMenu();
     }
 
     @Override
@@ -249,7 +251,7 @@ public class PantallaPersonalizarFlota extends JFrame implements Observador {
         }
         abandonoMostrado = true;
         if (jugador.getEstado() == EstadoJugador.ABANDONADO) {
-            salirDespues();
+            volverAlMenuDespues();
         } else {
             mostrarAvisoFinal("Aviso", "Tu rival abandono la partida.");
         }
@@ -265,22 +267,30 @@ public class PantallaPersonalizarFlota extends JFrame implements Observador {
                 aviso.setLocationRelativeTo(ventana);
                 aviso.mostrar();
                 if (aviso.fueAceptada()) {
-                    salir();
+                    volverAlMenu();
                 }
             }
         });
     }
 
-    private void salir() {
-        dispose();
-        System.exit(0);
+    public void setConectorPeer(IConectorPeer conectorPeer) {
+        this.conectorPeer = conectorPeer;
     }
 
-    private void salirDespues() {
+    private void volverAlMenu() {
+        if (conectorPeer == null) {
+            dispose();
+            System.exit(0);
+            return;
+        }
+        conectorPeer.volverAlMenu();
+    }
+
+    private void volverAlMenuDespues() {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                salir();
+                volverAlMenu();
             }
         });
     }

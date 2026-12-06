@@ -28,12 +28,14 @@ import javax.swing.border.EmptyBorder;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public class PantallaLobby extends JFrame implements Observador {
 
     private static final Color BOTON_APAGADO = new Color(10, 10, 10);
     private static final Color TEXTO_APAGADO = new Color(89, 89, 89);
 
+    private IConectorPeer conectorPeer;
     private IControlador controlador;
     private IModel modelo;
     private Jugador jugador;
@@ -175,7 +177,7 @@ public class PantallaLobby extends JFrame implements Observador {
 
     public void hacerClicEnAbandonar() {
         if (modelo.obtenerEstadoPartida() == EstadoPartida.FINALIZADA) {
-            salir();
+            volverAlMenu();
             return;
         }
         VentanaConfirmacion confirmacion = new VentanaConfirmacion(this, "Salir del lobby",
@@ -272,7 +274,7 @@ public class PantallaLobby extends JFrame implements Observador {
         }
         abandonoMostrado = true;
         if (jugador.getEstado() == EstadoJugador.ABANDONADO) {
-            salirDespues();
+            volverAlMenuDespues();
         } else {
             mostrarAvisoFinal("Aviso", "Tu rival abandono la partida.");
         }
@@ -288,22 +290,30 @@ public class PantallaLobby extends JFrame implements Observador {
                 aviso.setLocationRelativeTo(ventana);
                 aviso.mostrar();
                 if (aviso.fueAceptada()) {
-                    salir();
+                    volverAlMenu();
                 }
             }
         });
     }
 
-    private void salir() {
-        dispose();
-        System.exit(0);
+    public void setConectorPeer(IConectorPeer conectorPeer) {
+        this.conectorPeer = conectorPeer;
     }
 
-    private void salirDespues() {
+    private void volverAlMenu() {
+        if (conectorPeer == null) {
+            dispose();
+            System.exit(0);
+            return;
+        }
+        conectorPeer.volverAlMenu();
+    }
+
+    private void volverAlMenuDespues() {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                salir();
+                volverAlMenu();
             }
         });
     }

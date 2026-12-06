@@ -35,6 +35,7 @@ import javax.swing.Timer;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public class PantallaPrincipal extends JFrame implements Observador {
 
@@ -45,6 +46,7 @@ public class PantallaPrincipal extends JFrame implements Observador {
     private static final Color AMARILLO = new Color(245, 194, 17);
     private static final String LETRAS = "ABCDEFGHIJ";
 
+    private IConectorPeer conectorPeer;
     private IControlador controlador;
     private IModel modelo;
     private Jugador jugador;
@@ -182,7 +184,7 @@ public class PantallaPrincipal extends JFrame implements Observador {
 
     public void hacerClicEnAbandonar() {
         if (modelo.obtenerEstadoPartida() == EstadoPartida.FINALIZADA) {
-            salir();
+            volverAlMenu();
             return;
         }
         VentanaConfirmacion confirmacion = new VentanaConfirmacion(this, "Abandonar partida",
@@ -201,7 +203,7 @@ public class PantallaPrincipal extends JFrame implements Observador {
     }
 
     private void mostrarPartida() {
-        if (modelo.obtenerJugadores().isEmpty()) {
+        if (modelo.obtenerJugadores().size() < 2) {
             lblInstruccion.setText("Esperando datos de la partida...");
             return;
         }
@@ -288,7 +290,7 @@ public class PantallaPrincipal extends JFrame implements Observador {
     }
 
     private void mostrarTiempo() {
-        if (modelo.obtenerJugadores().isEmpty()) {
+        if (modelo.obtenerJugadores().size() < 2) {
             return;
         }
         if (modelo.obtenerEstadoPartida() != EstadoPartida.EN_CURSO) {
@@ -385,7 +387,7 @@ public class PantallaPrincipal extends JFrame implements Observador {
             if (modelo.obtenerGanador() != null) {
                 mostrarAvisoFinal("Derrota", "Abandonaste la partida. Gana " + oponente.getNombre() + ".");
             } else {
-                salirDespues();
+                volverAlMenuDespues();
             }
         } else {
             ponerMensaje(oponente.getNombre() + " salio de la partida.", Estilos.TEXTO);
@@ -402,22 +404,30 @@ public class PantallaPrincipal extends JFrame implements Observador {
                 aviso.setLocationRelativeTo(ventana);
                 aviso.mostrar();
                 if (aviso.fueAceptada()) {
-                    salir();
+                    volverAlMenu();
                 }
             }
         });
     }
 
-    private void salir() {
-        dispose();
-        System.exit(0);
+    public void setConectorPeer(IConectorPeer conectorPeer) {
+        this.conectorPeer = conectorPeer;
     }
 
-    private void salirDespues() {
+    private void volverAlMenu() {
+        if (conectorPeer == null) {
+            dispose();
+            System.exit(0);
+            return;
+        }
+        conectorPeer.volverAlMenu();
+    }
+
+    private void volverAlMenuDespues() {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                salir();
+                volverAlMenu();
             }
         });
     }
