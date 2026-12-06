@@ -4,13 +4,11 @@ import itson.battleship.controller.IControlador;
 import itson.battleship.model.Coordenadas;
 import itson.battleship.model.ICopiaPartida;
 import itson.battleship.model.Jugador;
-import itson.battleship.network.Campos;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.network.IEnviadorIntencion;
 import itson.battleship.network.IReceptorCopia;
+import itson.battleship.network.IntencionJugador;
 import itson.battleship.network.Mensaje;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
  *
@@ -33,10 +31,8 @@ public class ControladorPeer implements IControlador, IReceptorCopia {
 
     @Override
     public void marcarListo(Jugador jugador) {
-        Map<String, String> campos = new LinkedHashMap<>();
-        campos.put("accion", "LISTO");
-        campos.put("jugador", jugador.getNombre());
-        enviador.enviarIntencion(new Mensaje(Mensaje.ACCION_JUGADOR, Campos.codificar(campos)));
+        IntencionJugador intencion = IntencionJugador.listo(jugador.getNombre());
+        enviador.enviarIntencion(new Mensaje(Mensaje.ACCION_JUGADOR, intencion.aContenido()));
     }
 
     @Override

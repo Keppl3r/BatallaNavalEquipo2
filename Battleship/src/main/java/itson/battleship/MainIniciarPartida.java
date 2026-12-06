@@ -10,10 +10,10 @@ import itson.battleship.network.Conexion;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.network.DireccionLocal;
 import itson.battleship.network.Emisor;
-import itson.battleship.network.IReceptorCopia;
-import itson.battleship.network.IReceptorIntencion;
-import itson.battleship.network.Mensaje;
+import itson.battleship.network.EsperaConexion;
+import itson.battleship.network.IAvisoConexion;
 import itson.battleship.network.Receptor;
+import itson.battleship.network.ReceptorEnInterfaz;
 import itson.battleship.network.Serializador;
 import itson.battleship.peer.ControladorPeer;
 import itson.battleship.peer.PartidaCopia;
@@ -71,55 +71,32 @@ public class MainIniciarPartida {
         espera.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         espera.setVisible(true);
 
-        Thread hilo = new Thread(new Runnable() {
+        EsperaConexion esperaConexion = new EsperaConexion(DireccionLocal.PUERTO, new IAvisoConexion() {
             @Override
-            public void run() {
-                try {
-                    final Conexion conexion = Conexion.esperarPeer(DireccionLocal.PUERTO);
-                    SwingUtilities.invokeLater(new Runnable() {
-                        @Override
-                        public void run() {
-                            espera.dispose();
-                            mostrarLobbyHost(partida, host, rival, conexion);
-                        }
-                    });
-                } catch (IOException e) {
-                    SwingUtilities.invokeLater(new Runnable() {
-                        @Override
-                        public void run() {
-                            espera.dispose();
-                            JOptionPane.showMessageDialog(null, "No se pudo abrir el puerto " + DireccionLocal.PUERTO
-                                    + ". Revisa que no haya otro host abierto en esta computadora.",
-                                    "Error de conexion", JOptionPane.ERROR_MESSAGE);
-                            System.exit(0);
-                        }
-                    });
-                }
+            public void conexionLista(Conexion conexion) {
+                espera.dispose();
+                mostrarLobbyHost(partida, host, rival, conexion);
             }
-        }, "servidor-host");
-        hilo.setDaemon(true);
-        hilo.start();
+
+            @Override
+            public void conexionFallida(String motivo) {
+                espera.dispose();
+                JOptionPane.showMessageDialog(null, motivo, "Error de conexion", JOptionPane.ERROR_MESSAGE);
+                System.exit(0);
+            }
+        });
+        esperaConexion.iniciar();
     }
 
     private static void mostrarLobbyHost(Partida partida, Jugador host, Jugador rival, Conexion conexion) {
         Serializador serializador = new Serializador();
         Emisor emisor = new Emisor(serializador, conexion);
-        final ProxyPeer proxy = new ProxyPeer(emisor, rival);
+        ProxyPeer proxy = new ProxyPeer(emisor, rival);
         IControlador controlador = new ControladorJuego(partida, partida, proxy);
         proxy.setControlador(controlador);
 
         Receptor receptor = new Receptor(conexion, serializador);
-        receptor.setReceptorIntencion(new IReceptorIntencion() {
-            @Override
-            public void recibirIntencion(final Mensaje mensaje) {
-                SwingUtilities.invokeLater(new Runnable() {
-                    @Override
-                    public void run() {
-                        proxy.recibirIntencion(mensaje);
-                    }
-                });
-            }
-        });
+        receptor.setReceptorIntencion(new ReceptorEnInterfaz(proxy));
 
         PantallaLobby lobby = new PantallaLobby(controlador, partida, host);
         lobby.setPantallaColocarNaves(new PantallaColocarNaves(partida, host));
@@ -152,20 +129,10 @@ public class MainIniciarPartida {
         PartidaCopia copia = new PartidaCopia(rival);
         Serializador serializador = new Serializador();
         Emisor emisor = new Emisor(serializador, conexion);
-        final ControladorPeer controladorPeer = new ControladorPeer(copia, emisor);
+        ControladorPeer controladorPeer = new ControladorPeer(copia, emisor);
 
         Receptor receptor = new Receptor(conexion, serializador);
-        receptor.setReceptorCopia(new IReceptorCopia() {
-            @Override
-            public void recibirCopia(final Mensaje mensaje) {
-                SwingUtilities.invokeLater(new Runnable() {
-                    @Override
-                    public void run() {
-                        controladorPeer.recibirCopia(mensaje);
-                    }
-                });
-            }
-        });
+        receptor.setReceptorCopia(new ReceptorEnInterfaz(controladorPeer));
 
         PantallaLobby lobby = new PantallaLobby(controladorPeer, copia, rival);
         lobby.setPantallaColocarNaves(new PantallaColocarNaves(copia, rival));

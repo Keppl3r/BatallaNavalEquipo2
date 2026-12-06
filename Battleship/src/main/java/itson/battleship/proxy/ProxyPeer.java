@@ -3,13 +3,12 @@ package itson.battleship.proxy;
 import itson.battleship.controller.IControlador;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.model.Jugador;
-import itson.battleship.network.Campos;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.network.IEnviadorResultado;
 import itson.battleship.network.IPublicadorResultado;
 import itson.battleship.network.IReceptorIntencion;
+import itson.battleship.network.IntencionJugador;
 import itson.battleship.network.Mensaje;
-import java.util.Map;
 
 /**
  *
@@ -33,13 +32,12 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
 
     @Override
     public void recibirIntencion(Mensaje mensaje) {
-        Map<String, String> campos = Campos.decodificar(mensaje.getContenido());
-        String accion = campos.get("accion");
-        if (!"LISTO".equals(accion)) {
-            System.out.println("[proxyPeer] Accion no soportada: " + accion);
+        IntencionJugador intencion = IntencionJugador.desdeContenido(mensaje.getContenido());
+        if (!IntencionJugador.LISTO.equals(intencion.getAccion())) {
+            System.out.println("[proxyPeer] Accion no soportada: " + intencion.getAccion());
             return;
         }
-        if (rival.getNombre().equals(campos.get("jugador"))) {
+        if (rival.getNombre().equals(intencion.getJugador())) {
             controlador.marcarListo(rival);
         }
     }
