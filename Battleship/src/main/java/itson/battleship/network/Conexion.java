@@ -32,6 +32,10 @@ public class Conexion implements IEnvioDatos, IRecepcionDatos {
         }
     }
 
+    public static Conexion esperarPeer(ServerSocket servidor) throws IOException {
+        return new Conexion(servidor.accept());
+    }
+
     /** El Peer se conecta al Host. */
     public static Conexion conectarAHost(String ip, int puerto) throws IOException {
         return new Conexion(new Socket(ip, puerto));
