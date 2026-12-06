@@ -12,6 +12,7 @@ public class Receptor implements Runnable {
     private final IDeserializador deserializador;
     private IReceptorIntencion receptorIntencion;
     private IReceptorCopia receptorCopia;
+    private IAvisoDesconexion avisoDesconexion;
 
     public Receptor(IRecepcionDatos recepcion, IDeserializador deserializador) {
         this.recepcion = recepcion;
@@ -24,6 +25,10 @@ public class Receptor implements Runnable {
 
     public void setReceptorCopia(IReceptorCopia receptorCopia) {
         this.receptorCopia = receptorCopia;
+    }
+
+    public void setAvisoDesconexion(IAvisoDesconexion avisoDesconexion) {
+        this.avisoDesconexion = avisoDesconexion;
     }
 
     public void iniciar() {
@@ -44,5 +49,8 @@ public class Receptor implements Runnable {
             }
         }
         System.out.println("[red] La conexion con el otro jugador se cerro.");
+        if (avisoDesconexion != null) {
+            avisoDesconexion.conexionCerrada();
+        }
     }
 }

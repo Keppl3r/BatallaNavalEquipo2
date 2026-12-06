@@ -16,6 +16,7 @@ public class IntencionJugador {
     public static final String UNIRSE = "UNIRSE";
     public static final String CONFIRMAR_TABLERO = "CONFIRMAR_TABLERO";
     public static final String PERFIL = "PERFIL";
+    public static final String ABANDONAR = "ABANDONAR";
 
     private String accion;
     private String jugador;
@@ -55,6 +56,10 @@ public class IntencionJugador {
 
     public static IntencionJugador perfil(String nombre) {
         return new IntencionJugador(PERFIL, nombre, "", -1, -1);
+    }
+
+    public static IntencionJugador abandonar(String jugador) {
+        return new IntencionJugador(ABANDONAR, jugador, "", -1, -1);
     }
 
     public String getAccion() {
