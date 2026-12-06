@@ -1,5 +1,6 @@
 package itson.battleship.controller;
 
+import itson.battleship.dto.DatosPartida;
 import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.OrientacionNave;
 import itson.battleship.enums.ResultadoColocacion;
@@ -11,7 +12,6 @@ import itson.battleship.model.Jugador;
 import itson.battleship.model.Nave;
 import itson.battleship.model.PortaAviones;
 import itson.battleship.model.Submarino;
-import itson.battleship.network.DatosPartida;
 import itson.battleship.proxy.INotificadorRival;
 
 /**

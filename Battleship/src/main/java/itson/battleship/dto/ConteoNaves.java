@@ -1,4 +1,4 @@
-package itson.battleship.model;
+package itson.battleship.dto;
 
 /**
  *

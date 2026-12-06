@@ -1,9 +1,7 @@
-package itson.battleship.network;
+package itson.battleship.dto;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  *
@@ -84,23 +82,5 @@ public class IntencionJugador {
 
     public List<NaveColocada> getNaves() {
         return naves;
-    }
-
-    public String aContenido() {
-        Map<String, String> campos = new LinkedHashMap<>();
-        campos.put("accion", accion);
-        campos.put("jugador", jugador);
-        campos.put("codigo", codigo);
-        campos.put("x", String.valueOf(x));
-        campos.put("y", String.valueOf(y));
-        campos.put("naves", NaveColocada.aTexto(naves));
-        return Campos.codificar(campos);
-    }
-
-    public static IntencionJugador desdeContenido(String contenido) {
-        Map<String, String> campos = Campos.decodificar(contenido);
-        return new IntencionJugador(campos.get("accion"), campos.get("jugador"), campos.get("codigo"),
-                Integer.parseInt(campos.get("x")), Integer.parseInt(campos.get("y")),
-                NaveColocada.desdeTexto(campos.get("naves")));
     }
 }

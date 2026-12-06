@@ -1,6 +1,6 @@
 package itson.battleship.proxy;
 
-import itson.battleship.network.DatosPartida;
+import itson.battleship.dto.DatosPartida;
 
 /**
  *

@@ -1,9 +1,10 @@
 package itson.battleship.model;
 
-import itson.battleship.enums.ResultadoDisparo;
-import itson.battleship.enums.EstadoPartida;
+import itson.battleship.dto.ConteoNaves;
 import itson.battleship.enums.EstadoNave;
+import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.MarcaCasilla;
+import itson.battleship.enums.ResultadoDisparo;
 import java.util.List;
 
 /**

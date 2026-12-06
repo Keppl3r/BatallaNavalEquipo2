@@ -1,13 +1,14 @@
 package itson.battleship.model;
 
+import itson.battleship.dto.ConteoNaves;
+import itson.battleship.dto.DatosPartida;
 import itson.battleship.enums.ColorJugador;
-import itson.battleship.enums.ResultadoDisparo;
-import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.EstadoJugador;
 import itson.battleship.enums.EstadoNave;
+import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.MarcaCasilla;
 import itson.battleship.enums.ResultadoColocacion;
-import itson.battleship.network.DatosPartida;
+import itson.battleship.enums.ResultadoDisparo;
 import itson.battleship.observer.Observado;
 import itson.battleship.observer.Observador;
 import java.util.ArrayList;
@@ -271,10 +272,16 @@ public class Partida implements IPartida, IModel, Observado {
         if (tirador != null) {
             nombreTirador = tirador.getNombre();
         }
+        int coordenadaX = -1;
+        int coordenadaY = -1;
+        if (coordenadaDisparo != null) {
+            coordenadaX = coordenadaDisparo.getX();
+            coordenadaY = coordenadaDisparo.getY();
+        }
         return new DatosPartida(estado, codigo, nombreDe(jugador1), nombreDe(jugador2), listos,
                 confirmados, nombreEnTurno, nombreGanador, nombreAbandono, obtenerTiempoRestante(),
                 obtenerResultadoDisparo(), obtenerEstadoNaveImpactada(), obtenerTipoNaveImpactada(),
-                coordenadaDisparo, nombreTirador, posicionInvalida, tiempoAgotado,
+                coordenadaX, coordenadaY, nombreTirador, posicionInvalida, tiempoAgotado,
                 ocultarNaves(obtenerTablero(jugador1)), ocultarNaves(obtenerTablero(jugador2)),
                 obtenerMarcador(jugador1), obtenerMarcador(jugador2), codigoInvalido, partidaLlena);
     }

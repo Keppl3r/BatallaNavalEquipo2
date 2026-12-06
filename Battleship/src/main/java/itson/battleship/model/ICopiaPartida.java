@@ -1,8 +1,8 @@
 package itson.battleship.model;
 
+import itson.battleship.dto.DatosPartida;
 import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.ResultadoColocacion;
-import itson.battleship.network.DatosPartida;
 import java.util.List;
 
 /**

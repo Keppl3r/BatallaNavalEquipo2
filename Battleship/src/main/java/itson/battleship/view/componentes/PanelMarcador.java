@@ -1,6 +1,6 @@
 package itson.battleship.view.componentes;
 
-import itson.battleship.model.ConteoNaves;
+import itson.battleship.dto.ConteoNaves;
 import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics;

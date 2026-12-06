@@ -1,5 +1,7 @@
 package itson.battleship.peer;
 
+import itson.battleship.dto.ConteoNaves;
+import itson.battleship.dto.DatosPartida;
 import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.EstadoJugador;
 import itson.battleship.enums.EstadoNave;
@@ -8,13 +10,11 @@ import itson.battleship.enums.MarcaCasilla;
 import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.enums.ResultadoDisparo;
 import itson.battleship.model.ConfiguracionPerfil;
-import itson.battleship.model.ConteoNaves;
 import itson.battleship.model.Coordenadas;
 import itson.battleship.model.ICopiaPartida;
 import itson.battleship.model.IModel;
 import itson.battleship.model.Jugador;
 import itson.battleship.model.Nave;
-import itson.battleship.network.DatosPartida;
 import itson.battleship.observer.Observado;
 import itson.battleship.observer.Observador;
 import java.util.ArrayList;
@@ -213,10 +213,10 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
 
     @Override
     public Coordenadas obtenerCoordenadaDisparo() {
-        if (datos == null) {
+        if (datos == null || !datos.hayCoordenada()) {
             return null;
         }
-        return datos.getCoordenada();
+        return new Coordenadas(datos.getCoordenadaX(), datos.getCoordenadaY());
     }
 
     @Override

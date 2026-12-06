@@ -1,17 +1,18 @@
 package itson.battleship.proxy;
 
 import itson.battleship.controller.IControlador;
+import itson.battleship.dto.DatosPartida;
+import itson.battleship.dto.IntencionJugador;
+import itson.battleship.dto.NaveColocada;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.model.Coordenadas;
 import itson.battleship.model.Jugador;
-import itson.battleship.network.DatosPartida;
 import itson.battleship.network.IAvisoDesconexion;
 import itson.battleship.network.IEnviadorResultado;
 import itson.battleship.network.IPublicadorResultado;
 import itson.battleship.network.IReceptorIntencion;
-import itson.battleship.network.IntencionJugador;
 import itson.battleship.network.Mensaje;
-import itson.battleship.network.NaveColocada;
+import itson.battleship.network.TraductorMensaje;
 
 /**
  *
@@ -39,7 +40,7 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
 
     @Override
     public void recibirIntencion(Mensaje mensaje) {
-        IntencionJugador intencion = IntencionJugador.desdeContenido(mensaje.getContenido());
+        IntencionJugador intencion = TraductorMensaje.decodificarIntencion(mensaje.getContenido());
         if (IntencionJugador.UNIRSE.equals(intencion.getAccion())) {
             recibirUnirse(intencion);
             return;
@@ -81,7 +82,8 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
     private void recibirTableroRival(IntencionJugador intencion) {
         controlador.limpiarTablero(rival);
         for (NaveColocada nave : intencion.getNaves()) {
-            controlador.colocarNave(rival, nave.getTipo(), nave.getOrientacion(), nave.getPosicion());
+            controlador.colocarNave(rival, nave.getTipo(), nave.getOrientacion(),
+                    new Coordenadas(nave.getX(), nave.getY()));
         }
         controlador.confirmarTablero(rival);
     }
@@ -97,7 +99,7 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
     @Override
     public void enviarResultado(DatosPartida datos) {
         ultimosDatos = datos;
-        publicador.publicarResultado(new Mensaje(Mensaje.RESULTADO_Y_ESTADO, datos.aContenido()));
+        publicador.publicarResultado(new Mensaje(Mensaje.RESULTADO_Y_ESTADO, TraductorMensaje.codificarDatos(datos)));
     }
 
     @Override
