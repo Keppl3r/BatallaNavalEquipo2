@@ -10,19 +10,24 @@ import itson.battleship.view.componentes.BotonRedondeado;
 import itson.battleship.view.componentes.Estilos;
 import itson.battleship.view.componentes.FilaJugador;
 import itson.battleship.view.componentes.VentanaAviso;
+import itson.battleship.view.componentes.VentanaConfirmacion;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Luis Francisco Salido Varela - 187523
  */
 public class PantallaLobby extends JFrame implements Observador {
 
@@ -34,6 +39,7 @@ public class PantallaLobby extends JFrame implements Observador {
     private Jugador jugador;
     private PantallaColocarNaves pantallaColocarNaves;
     private boolean partidaIniciada;
+    private boolean abandonoMostrado;
 
     private JLabel lblCodigo;
     private FilaJugador filaHost;
@@ -47,12 +53,19 @@ public class PantallaLobby extends JFrame implements Observador {
         this.modelo = modelo;
         this.jugador = jugador;
         this.partidaIniciada = false;
+        this.abandonoMostrado = false;
         initComponents();
     }
 
     private void initComponents() {
         setTitle("Battleship - Lobby");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                hacerClicEnAbandonar();
+            }
+        });
         setResizable(false);
 
         JPanel fondo = new JPanel();
@@ -91,6 +104,12 @@ public class PantallaLobby extends JFrame implements Observador {
 
         BotonRedondeado btnAbandonar = new BotonRedondeado("ABANDONAR", Estilos.BOTON_ROJO);
         btnAbandonar.setBounds(71, 456, 229, 57);
+        btnAbandonar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                hacerClicEnAbandonar();
+            }
+        });
         fondo.add(btnAbandonar);
 
         btnIniciar = new BotonRedondeado("INICIAR PARTIDA", Estilos.BOTON_GRIS);
@@ -154,9 +173,26 @@ public class PantallaLobby extends JFrame implements Observador {
         controlador.iniciarPartida();
     }
 
+    public void hacerClicEnAbandonar() {
+        if (modelo.obtenerEstadoPartida() == EstadoPartida.FINALIZADA) {
+            salir();
+            return;
+        }
+        VentanaConfirmacion confirmacion = new VentanaConfirmacion(this, "Salir del lobby",
+                "Si abandonas, saldras del lobby. Seguro?", "ABANDONAR");
+        confirmacion.setLocationRelativeTo(this);
+        confirmacion.mostrar();
+        if (confirmacion.fueAceptada()) {
+            controlador.abandonarPartida(jugador);
+        }
+    }
+
     @Override
     public void actualizar() {
         if (partidaIniciada) {
+            return;
+        }
+        if (mostrarAbandono()) {
             return;
         }
         if (modelo.obtenerEstadoPartida() == EstadoPartida.ESPERANDO_TABLEROS) {
@@ -228,5 +264,47 @@ public class PantallaLobby extends JFrame implements Observador {
             }
         }
         return true;
+    }
+
+    private boolean mostrarAbandono() {
+        if (!modelo.hayAbandono() || !isVisible() || abandonoMostrado) {
+            return false;
+        }
+        abandonoMostrado = true;
+        if (jugador.getEstado() == EstadoJugador.ABANDONADO) {
+            salirDespues();
+        } else {
+            mostrarAvisoFinal("Aviso", "Tu rival abandono la partida.");
+        }
+        return true;
+    }
+
+    private void mostrarAvisoFinal(final String titulo, final String mensaje) {
+        final JFrame ventana = this;
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                VentanaAviso aviso = new VentanaAviso(ventana, titulo, mensaje, "VOLVER AL MENU");
+                aviso.setLocationRelativeTo(ventana);
+                aviso.mostrar();
+                if (aviso.fueAceptada()) {
+                    salir();
+                }
+            }
+        });
+    }
+
+    private void salir() {
+        dispose();
+        System.exit(0);
+    }
+
+    private void salirDespues() {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                salir();
+            }
+        });
     }
 }

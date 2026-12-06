@@ -88,7 +88,11 @@ public class VentanaAviso extends JDialog {
         contenido.add(lblCerrar);
 
         BotonRedondeado btnAceptar = new BotonRedondeado(textoBoton, Estilos.BOTON_GRIS);
-        btnAceptar.setBounds(26, 170, 170, 52);
+        int anchoBoton = btnAceptar.getFontMetrics(btnAceptar.getFont()).stringWidth(textoBoton) + 50;
+        if (anchoBoton < 170) {
+            anchoBoton = 170;
+        }
+        btnAceptar.setBounds(26, 170, anchoBoton, 52);
         btnAceptar.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {

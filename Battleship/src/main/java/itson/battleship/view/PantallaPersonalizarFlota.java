@@ -2,6 +2,7 @@ package itson.battleship.view;
 
 import itson.battleship.controller.IControlador;
 import itson.battleship.enums.ColorJugador;
+import itson.battleship.enums.EstadoJugador;
 import itson.battleship.model.IModel;
 import itson.battleship.model.Jugador;
 import itson.battleship.observer.Observador;
@@ -10,18 +11,23 @@ import itson.battleship.view.componentes.BotonRedondeado;
 import itson.battleship.view.componentes.CampoTexto;
 import itson.battleship.view.componentes.Estilos;
 import itson.battleship.view.componentes.PanelRedondeado;
+import itson.battleship.view.componentes.VentanaAviso;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          David Duarte - 228615
+ *          Luis Francisco Salido Varela - 187523
  */
 public class PantallaPersonalizarFlota extends JFrame implements Observador {
 
@@ -32,6 +38,7 @@ public class PantallaPersonalizarFlota extends JFrame implements Observador {
     private Jugador jugador;
     private PantallaLobby pantallaLobby;
     private boolean enLobby;
+    private boolean abandonoMostrado;
     private String ip;
 
     private JLabel lblCodigo;
@@ -45,12 +52,19 @@ public class PantallaPersonalizarFlota extends JFrame implements Observador {
         this.modelo = modelo;
         this.jugador = jugador;
         this.enLobby = false;
+        this.abandonoMostrado = false;
         initComponents();
     }
 
     private void initComponents() {
         setTitle("Battleship - Personalizar flota");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                hacerClicEnRegresar();
+            }
+        });
         setResizable(false);
 
         JPanel fondo = new JPanel();
@@ -175,13 +189,16 @@ public class PantallaPersonalizarFlota extends JFrame implements Observador {
     }
 
     public void hacerClicEnRegresar() {
-        dispose();
-        System.exit(0);
+        controlador.abandonarPartida(jugador);
+        salir();
     }
 
     @Override
     public void actualizar() {
         if (enLobby) {
+            return;
+        }
+        if (mostrarAbandono()) {
             return;
         }
         if (modelo.perfilConfirmado(jugador)) {
@@ -224,5 +241,47 @@ public class PantallaPersonalizarFlota extends JFrame implements Observador {
             pantallaLobby.iniciar();
         }
         setVisible(false);
+    }
+
+    private boolean mostrarAbandono() {
+        if (!modelo.hayAbandono() || !isVisible() || abandonoMostrado) {
+            return false;
+        }
+        abandonoMostrado = true;
+        if (jugador.getEstado() == EstadoJugador.ABANDONADO) {
+            salirDespues();
+        } else {
+            mostrarAvisoFinal("Aviso", "Tu rival abandono la partida.");
+        }
+        return true;
+    }
+
+    private void mostrarAvisoFinal(final String titulo, final String mensaje) {
+        final JFrame ventana = this;
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                VentanaAviso aviso = new VentanaAviso(ventana, titulo, mensaje, "VOLVER AL MENU");
+                aviso.setLocationRelativeTo(ventana);
+                aviso.mostrar();
+                if (aviso.fueAceptada()) {
+                    salir();
+                }
+            }
+        });
+    }
+
+    private void salir() {
+        dispose();
+        System.exit(0);
+    }
+
+    private void salirDespues() {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                salir();
+            }
+        });
     }
 }

@@ -1,6 +1,7 @@
 package itson.battleship.view;
 
 import itson.battleship.controller.IControlador;
+import itson.battleship.enums.EstadoJugador;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.MarcaCasilla;
 import itson.battleship.enums.OrientacionNave;
@@ -15,6 +16,7 @@ import itson.battleship.view.componentes.NaveArrastrada;
 import itson.battleship.view.componentes.PanelNaves;
 import itson.battleship.view.componentes.TableroVista;
 import itson.battleship.view.componentes.VentanaAviso;
+import itson.battleship.view.componentes.VentanaConfirmacion;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Point;
@@ -22,6 +24,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
@@ -32,6 +36,7 @@ import javax.swing.SwingUtilities;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
+ *          Luis Francisco Salido Varela - 187523
  */
 public class PantallaColocarNaves extends JFrame implements Observador {
 
@@ -46,6 +51,7 @@ public class PantallaColocarNaves extends JFrame implements Observador {
     private boolean juegoIniciado;
     private String tipoArrastrado;
     private boolean vertical;
+    private boolean abandonoMostrado;
 
     private TableroVista tablero;
     private PanelNaves panelNaves;
@@ -63,13 +69,20 @@ public class PantallaColocarNaves extends JFrame implements Observador {
         this.juegoIniciado = false;
         this.tipoArrastrado = null;
         this.vertical = true;
+        this.abandonoMostrado = false;
         initComponents();
         mostrarTablero();
     }
 
     private void initComponents() {
         setTitle("Battleship - Colocar naves");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                hacerClicEnAbandonar();
+            }
+        });
         setResizable(false);
 
         JPanel fondo = new JPanel();
@@ -99,6 +112,12 @@ public class PantallaColocarNaves extends JFrame implements Observador {
 
         BotonRedondeado btnAbandonar = new BotonRedondeado("ABANDONAR", Estilos.BOTON_ROJO);
         btnAbandonar.setBounds(44, 658, 231, 60);
+        btnAbandonar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                hacerClicEnAbandonar();
+            }
+        });
         fondo.add(btnAbandonar);
 
         btnLimpiar = new BotonRedondeado("LIMPIAR", Estilos.BOTON_GRIS);
@@ -261,9 +280,26 @@ public class PantallaColocarNaves extends JFrame implements Observador {
         controlador.confirmarTablero(jugador);
     }
 
+    public void hacerClicEnAbandonar() {
+        if (modelo.obtenerEstadoPartida() == EstadoPartida.FINALIZADA) {
+            salir();
+            return;
+        }
+        VentanaConfirmacion confirmacion = new VentanaConfirmacion(this, "Abandonar partida",
+                "Si abandonas, saldras de la partida. Seguro?", "ABANDONAR");
+        confirmacion.setLocationRelativeTo(this);
+        confirmacion.mostrar();
+        if (confirmacion.fueAceptada()) {
+            controlador.abandonarPartida(jugador);
+        }
+    }
+
     @Override
     public void actualizar() {
         if (juegoIniciado) {
+            return;
+        }
+        if (mostrarAbandono()) {
             return;
         }
         if (modelo.obtenerEstadoPartida() == EstadoPartida.EN_CURSO) {
@@ -374,5 +410,47 @@ public class PantallaColocarNaves extends JFrame implements Observador {
             pantallaPrincipal.iniciar();
         }
         setVisible(false);
+    }
+
+    private boolean mostrarAbandono() {
+        if (!modelo.hayAbandono() || !isVisible() || abandonoMostrado) {
+            return false;
+        }
+        abandonoMostrado = true;
+        if (jugador.getEstado() == EstadoJugador.ABANDONADO) {
+            salirDespues();
+        } else {
+            mostrarAvisoFinal("Aviso", "Tu rival abandono la partida.");
+        }
+        return true;
+    }
+
+    private void mostrarAvisoFinal(final String titulo, final String mensaje) {
+        final JFrame ventana = this;
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                VentanaAviso aviso = new VentanaAviso(ventana, titulo, mensaje, "VOLVER AL MENU");
+                aviso.setLocationRelativeTo(ventana);
+                aviso.mostrar();
+                if (aviso.fueAceptada()) {
+                    salir();
+                }
+            }
+        });
+    }
+
+    private void salir() {
+        dispose();
+        System.exit(0);
+    }
+
+    private void salirDespues() {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                salir();
+            }
+        });
     }
 }
