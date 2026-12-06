@@ -1,0 +1,254 @@
+package itson.battleship.peer;
+
+import itson.battleship.enums.EstadoNave;
+import itson.battleship.enums.EstadoPartida;
+import itson.battleship.enums.MarcaCasilla;
+import itson.battleship.enums.ResultadoDisparo;
+import itson.battleship.model.ConteoNaves;
+import itson.battleship.model.Coordenadas;
+import itson.battleship.model.ICopiaPartida;
+import itson.battleship.model.IModel;
+import itson.battleship.model.Jugador;
+import itson.battleship.network.DatosPartida;
+import itson.battleship.observer.Observado;
+import itson.battleship.observer.Observador;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ *
+ * @author Jesús Rodrigo Villegas Argüelles - 261186
+ */
+public class PartidaCopia implements ICopiaPartida, IModel, Observado {
+
+    private static final int TAMANO_TABLERO = 10;
+
+    private Jugador jugadorLocal;
+    private Jugador rival;
+    private DatosPartida datos;
+    private long recibidoEn;
+    private boolean posicionInvalida;
+    private List<Observador> observadores;
+
+    public PartidaCopia(Jugador jugadorLocal) {
+        this.jugadorLocal = jugadorLocal;
+        this.rival = null;
+        this.datos = null;
+        this.posicionInvalida = false;
+        this.observadores = new ArrayList<>();
+    }
+
+    @Override
+    public void actualizarCopia(DatosPartida datos) {
+        this.datos = datos;
+        this.recibidoEn = System.currentTimeMillis();
+        this.posicionInvalida = false;
+        String nombreRival = datos.getJugador1();
+        if (nombreRival.equals(jugadorLocal.getNombre())) {
+            nombreRival = datos.getJugador2();
+        }
+        if (rival == null || !rival.getNombre().equals(nombreRival)) {
+            rival = new Jugador(nombreRival, null, null);
+        }
+        notificarObservadores();
+    }
+
+    @Override
+    public boolean validarDisparo(Coordenadas coord) {
+        if (datos == null || datos.getEstadoPartida() != EstadoPartida.EN_CURSO) {
+            return false;
+        }
+        if (obtenerJugadorEnTurno() != jugadorLocal) {
+            return false;
+        }
+        if (!esCoordenadaDentroDelTablero(coord)) {
+            return false;
+        }
+        MarcaCasilla marca = obtenerTablero(rival)[coord.getY()][coord.getX()];
+        if (marca != MarcaCasilla.VACIA) {
+            posicionInvalida = true;
+            notificarObservadores();
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    public void agregarObservador(Observador observador) {
+        observadores.add(observador);
+    }
+
+    @Override
+    public void quitarObservador(Observador observador) {
+        observadores.remove(observador);
+    }
+
+    @Override
+    public void notificarObservadores() {
+        for (Observador observador : observadores) {
+            observador.actualizar();
+        }
+    }
+
+    private Jugador buscarJugador(String nombre) {
+        if (nombre == null || nombre.isEmpty() || datos == null) {
+            return null;
+        }
+        if (nombre.equals(jugadorLocal.getNombre())) {
+            return jugadorLocal;
+        }
+        return rival;
+    }
+
+    private boolean esJugador1(Jugador jugador) {
+        return datos.getJugador1().equals(jugador.getNombre());
+    }
+
+    @Override
+    public EstadoPartida obtenerEstadoPartida() {
+        if (datos == null) {
+            return EstadoPartida.ESPERANDO_JUGADOR;
+        }
+        return datos.getEstadoPartida();
+    }
+
+    @Override
+    public Jugador obtenerGanador() {
+        if (datos == null) {
+            return null;
+        }
+        return buscarJugador(datos.getGanador());
+    }
+
+    @Override
+    public Jugador obtenerJugadorEnTurno() {
+        if (datos == null) {
+            return null;
+        }
+        return buscarJugador(datos.getJugadorEnTurno());
+    }
+
+    @Override
+    public int obtenerTiempoRestante() {
+        if (datos == null) {
+            return 0;
+        }
+        long transcurrido = (System.currentTimeMillis() - recibidoEn) / 1000;
+        int restante = datos.getTiempoRestante() - (int) transcurrido;
+        if (restante < 0) {
+            return 0;
+        }
+        return restante;
+    }
+
+    @Override
+    public ResultadoDisparo obtenerResultadoDisparo() {
+        if (datos == null) {
+            return null;
+        }
+        return datos.getResultado();
+    }
+
+    @Override
+    public Coordenadas obtenerCoordenadaDisparo() {
+        if (datos == null) {
+            return null;
+        }
+        return datos.getCoordenada();
+    }
+
+    @Override
+    public EstadoNave obtenerEstadoNaveImpactada() {
+        if (datos == null) {
+            return null;
+        }
+        return datos.getEstadoNave();
+    }
+
+    @Override
+    public String obtenerTipoNaveImpactada() {
+        if (datos == null) {
+            return null;
+        }
+        return datos.getTipoNave();
+    }
+
+    @Override
+    public boolean hayPosicionInvalida() {
+        if (posicionInvalida) {
+            return true;
+        }
+        return datos != null && datos.isPosicionInvalida();
+    }
+
+    @Override
+    public boolean hayTiempoAgotado() {
+        return datos != null && datos.isTiempoAgotado();
+    }
+
+    @Override
+    public boolean esCoordenadaDentroDelTablero(Coordenadas coord) {
+        return coord.getX() >= 0 && coord.getX() < TAMANO_TABLERO
+                && coord.getY() >= 0 && coord.getY() < TAMANO_TABLERO;
+    }
+
+    @Override
+    public List<Jugador> obtenerJugadores() {
+        List<Jugador> jugadores = new ArrayList<>();
+        if (datos == null) {
+            return jugadores;
+        }
+        jugadores.add(buscarJugador(datos.getJugador1()));
+        jugadores.add(buscarJugador(datos.getJugador2()));
+        return jugadores;
+    }
+
+    @Override
+    public Jugador obtenerTirador() {
+        if (posicionInvalida) {
+            return jugadorLocal;
+        }
+        if (datos == null) {
+            return null;
+        }
+        return buscarJugador(datos.getTirador());
+    }
+
+    @Override
+    public MarcaCasilla[][] obtenerTablero(Jugador jugador) {
+        MarcaCasilla[][] marcas = new MarcaCasilla[TAMANO_TABLERO][TAMANO_TABLERO];
+        MarcaCasilla[][] recibido = null;
+        if (datos != null) {
+            if (esJugador1(jugador)) {
+                recibido = datos.getTablero1();
+            } else {
+                recibido = datos.getTablero2();
+            }
+        }
+        for (int y = 0; y < TAMANO_TABLERO; y++) {
+            for (int x = 0; x < TAMANO_TABLERO; x++) {
+                MarcaCasilla marca = MarcaCasilla.VACIA;
+                if (recibido != null) {
+                    marca = recibido[y][x];
+                }
+                if (marca == MarcaCasilla.VACIA && jugador == jugadorLocal
+                        && jugadorLocal.getTablero().buscarNaveEnCasilla(new Coordenadas(x, y)) != null) {
+                    marca = MarcaCasilla.NAVE;
+                }
+                marcas[y][x] = marca;
+            }
+        }
+        return marcas;
+    }
+
+    @Override
+    public List<ConteoNaves> obtenerMarcador(Jugador jugador) {
+        if (datos == null) {
+            return new ArrayList<>();
+        }
+        if (esJugador1(jugador)) {
+            return datos.getMarcador1();
+        }
+        return datos.getMarcador2();
+    }
+}
