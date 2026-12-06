@@ -12,6 +12,7 @@ import java.util.List;
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public interface IModel {
 
@@ -68,4 +69,8 @@ public interface IModel {
     boolean perfilConfirmado(Jugador jugador);
 
     boolean hayAbandono();
+
+    boolean hayCodigoInvalido();
+
+    boolean hayPartidaLlena();
 }

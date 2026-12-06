@@ -12,6 +12,7 @@ import itson.battleship.observer.Observado;
 import itson.battleship.observer.Observador;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  *
@@ -19,6 +20,7 @@ import java.util.List;
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public class Partida implements IPartida, IModel, Observado {
 
@@ -41,6 +43,9 @@ public class Partida implements IPartida, IModel, Observado {
     private Jugador desertor;
     private ConfiguracionPerfil perfil1;
     private ConfiguracionPerfil perfil2;
+    private int tiempoLimite;
+    private boolean codigoInvalido;
+    private boolean partidaLlena;
 
     public Partida(String nombre, Jugador jugador1, Jugador jugador2, int tiempoLimite) {
         this.nombre = nombre;
@@ -59,16 +64,19 @@ public class Partida implements IPartida, IModel, Observado {
         this.desertor = null;
         this.perfil1 = new ConfiguracionPerfil(jugador1);
         this.perfil2 = new ConfiguracionPerfil(jugador2);
+        this.tiempoLimite = tiempoLimite;
+        this.codigoInvalido = false;
+        this.partidaLlena = false;
     }
 
-    public Partida(String nombre, String codigo, Jugador host, Jugador rival, int tiempoLimite) {
+    public Partida(String nombre, int tiempoLimite) {
         this.nombre = nombre;
-        this.codigo = codigo;
-        this.jugador1 = host;
-        this.jugador2 = rival;
+        this.codigo = "";
+        this.jugador1 = null;
+        this.jugador2 = null;
         this.estado = EstadoPartida.ESPERANDO_JUGADOR;
         this.observadores = new ArrayList<>();
-        this.turno = new Turno(host, rival, tiempoLimite);
+        this.turno = null;
         this.posicionInvalida = false;
         this.tiempoAgotado = false;
         this.ultimoDisparo = null;
@@ -76,8 +84,60 @@ public class Partida implements IPartida, IModel, Observado {
         this.tirador = null;
         this.coordenadaDisparo = null;
         this.desertor = null;
+        this.perfil1 = null;
+        this.perfil2 = null;
+        this.tiempoLimite = tiempoLimite;
+        this.codigoInvalido = false;
+        this.partidaLlena = false;
+    }
+
+    public Partida(String nombre, String codigo, Jugador host, Jugador rival, int tiempoLimite) {
+        this(nombre, tiempoLimite);
+        this.codigo = codigo;
+        this.jugador1 = host;
+        this.jugador2 = rival;
+        this.turno = new Turno(host, rival, tiempoLimite);
         this.perfil1 = new ConfiguracionPerfil(host);
         this.perfil2 = new ConfiguracionPerfil(rival);
+    }
+
+    @Override
+    public void crearPartida(Jugador host) {
+        codigo = generarCodigo();
+        jugador1 = host;
+        perfil1 = new ConfiguracionPerfil(host);
+        estado = EstadoPartida.ESPERANDO_JUGADOR;
+        notificarObservadores();
+    }
+
+    @Override
+    public void unirsePartida(Jugador rival, String codigo) {
+        codigoInvalido = false;
+        partidaLlena = false;
+        if (jugador1 == null || codigo == null || !this.codigo.equalsIgnoreCase(codigo.trim())) {
+            codigoInvalido = true;
+            notificarObservadores();
+            return;
+        }
+        if (jugador2 != null) {
+            partidaLlena = true;
+            notificarObservadores();
+            return;
+        }
+        jugador2 = rival;
+        perfil2 = new ConfiguracionPerfil(rival);
+        turno = new Turno(jugador1, jugador2, tiempoLimite);
+        notificarObservadores();
+    }
+
+    private String generarCodigo() {
+        String letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        Random random = new Random();
+        String nuevoCodigo = "";
+        for (int i = 0; i < 5; i++) {
+            nuevoCodigo += letras.charAt(random.nextInt(letras.length()));
+        }
+        return nuevoCodigo;
     }
 
     @Override
@@ -194,15 +254,12 @@ public class Partida implements IPartida, IModel, Observado {
 
     @Override
     public DatosPartida obtenerDatos() {
-        String nombreEnTurno = "";
-        if (turno.obtenerJugadorEnTurno() != null) {
-            nombreEnTurno = turno.obtenerJugadorEnTurno().getNombre();
-        }
+        String nombreEnTurno = nombreDe(obtenerJugadorEnTurno());
         List<String> listos = new ArrayList<>();
-        if (jugador1.estaListo()) {
+        if (jugador1 != null && jugador1.estaListo()) {
             listos.add(jugador1.getNombre());
         }
-        if (jugador2.estaListo()) {
+        if (jugador2 != null && jugador2.estaListo()) {
             listos.add(jugador2.getNombre());
         }
         List<String> confirmados = new ArrayList<>();
@@ -224,12 +281,19 @@ public class Partida implements IPartida, IModel, Observado {
         if (tirador != null) {
             nombreTirador = tirador.getNombre();
         }
-        return new DatosPartida(estado, codigo, jugador1.getNombre(), jugador2.getNombre(), listos,
+        return new DatosPartida(estado, codigo, nombreDe(jugador1), nombreDe(jugador2), listos,
                 confirmados, nombreEnTurno, nombreGanador, nombreAbandono, obtenerTiempoRestante(),
                 obtenerResultadoDisparo(), obtenerEstadoNaveImpactada(), obtenerTipoNaveImpactada(),
                 coordenadaDisparo, nombreTirador, posicionInvalida, tiempoAgotado,
                 ocultarNaves(obtenerTablero(jugador1)), ocultarNaves(obtenerTablero(jugador2)),
-                obtenerMarcador(jugador1), obtenerMarcador(jugador2));
+                obtenerMarcador(jugador1), obtenerMarcador(jugador2), codigoInvalido, partidaLlena);
+    }
+
+    private String nombreDe(Jugador jugador) {
+        if (jugador == null) {
+            return "";
+        }
+        return jugador.getNombre();
     }
 
     public boolean verificarFinPartida() {
@@ -304,11 +368,17 @@ public class Partida implements IPartida, IModel, Observado {
 
     @Override
     public Jugador obtenerJugadorEnTurno() {
+        if (turno == null) {
+            return null;
+        }
         return turno.obtenerJugadorEnTurno();
     }
 
     @Override
     public int obtenerTiempoRestante() {
+        if (turno == null) {
+            return 0;
+        }
         return turno.obtenerTiempoRestante();
     }
 
@@ -365,8 +435,12 @@ public class Partida implements IPartida, IModel, Observado {
     @Override
     public List<Jugador> obtenerJugadores() {
         List<Jugador> jugadores = new ArrayList<>();
-        jugadores.add(jugador1);
-        jugadores.add(jugador2);
+        if (jugador1 != null) {
+            jugadores.add(jugador1);
+        }
+        if (jugador2 != null) {
+            jugadores.add(jugador2);
+        }
         return jugadores;
     }
 
@@ -377,7 +451,10 @@ public class Partida implements IPartida, IModel, Observado {
 
     @Override
     public MarcaCasilla[][] obtenerTablero(Jugador jugador) {
-        Tablero tablero = jugador.getTablero();
+        Tablero tablero = null;
+        if (jugador != null) {
+            tablero = jugador.getTablero();
+        }
         MarcaCasilla[][] marcas = new MarcaCasilla[TAMANO_TABLERO][TAMANO_TABLERO];
         for (int y = 0; y < TAMANO_TABLERO; y++) {
             for (int x = 0; x < TAMANO_TABLERO; x++) {
@@ -410,7 +487,7 @@ public class Partida implements IPartida, IModel, Observado {
     @Override
     public List<ConteoNaves> obtenerMarcador(Jugador jugador) {
         List<ConteoNaves> marcador = new ArrayList<>();
-        if (jugador.getTablero() == null) {
+        if (jugador == null || jugador.getTablero() == null) {
             return marcador;
         }
         List<Nave> naves = buscarNaves(jugador.getTablero());
@@ -466,7 +543,7 @@ public class Partida implements IPartida, IModel, Observado {
 
     @Override
     public boolean tableroConfirmado(Jugador jugador) {
-        if (jugador.getTablero() == null) {
+        if (jugador == null || jugador.getTablero() == null) {
             return false;
         }
         return jugador.getTablero().estaConfirmado();
@@ -549,5 +626,15 @@ public class Partida implements IPartida, IModel, Observado {
     @Override
     public boolean hayAbandono() {
         return desertor != null;
+    }
+
+    @Override
+    public boolean hayCodigoInvalido() {
+        return codigoInvalido;
+    }
+
+    @Override
+    public boolean hayPartidaLlena() {
+        return partidaLlena;
     }
 }

@@ -26,6 +26,7 @@ import java.util.List;
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public class PartidaCopia implements ICopiaPartida, IModel, Observado {
 
@@ -267,11 +268,8 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
         if (datos == null) {
             return jugadores;
         }
-        if (datos.getJugador1().equals(jugadorLocal.getNombre())) {
-            jugadores.add(jugadorLocal);
-            jugadores.add(rival);
-        } else {
-            jugadores.add(rival);
+        jugadores.add(rival);
+        if (!datos.getJugador2().isEmpty()) {
             jugadores.add(jugadorLocal);
         }
         return jugadores;
@@ -434,5 +432,15 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
         rival.setEstado(EstadoJugador.ABANDONADO);
         rivalDesconectado = true;
         notificarObservadores();
+    }
+
+    @Override
+    public boolean hayCodigoInvalido() {
+        return datos != null && datos.isCodigoInvalido();
+    }
+
+    @Override
+    public boolean hayPartidaLlena() {
+        return datos != null && datos.isPartidaLlena();
     }
 }

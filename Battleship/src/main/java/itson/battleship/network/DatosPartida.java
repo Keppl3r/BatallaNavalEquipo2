@@ -15,6 +15,7 @@ import java.util.Map;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public class DatosPartida {
 
@@ -41,13 +42,16 @@ public class DatosPartida {
     private MarcaCasilla[][] tablero2;
     private List<ConteoNaves> marcador1;
     private List<ConteoNaves> marcador2;
+    private boolean codigoInvalido;
+    private boolean partidaLlena;
 
     public DatosPartida(EstadoPartida estadoPartida, String codigo, String jugador1, String jugador2,
             List<String> listos, List<String> confirmados, String jugadorEnTurno, String ganador, String abandono,
             int tiempoRestante, ResultadoDisparo resultado, EstadoNave estadoNave,
             String tipoNave, Coordenadas coordenada, String tirador, boolean posicionInvalida,
             boolean tiempoAgotado, MarcaCasilla[][] tablero1, MarcaCasilla[][] tablero2,
-            List<ConteoNaves> marcador1, List<ConteoNaves> marcador2) {
+            List<ConteoNaves> marcador1, List<ConteoNaves> marcador2, boolean codigoInvalido,
+            boolean partidaLlena) {
         this.estadoPartida = estadoPartida;
         this.codigo = codigo;
         this.jugador1 = jugador1;
@@ -69,6 +73,8 @@ public class DatosPartida {
         this.tablero2 = tablero2;
         this.marcador1 = marcador1;
         this.marcador2 = marcador2;
+        this.codigoInvalido = codigoInvalido;
+        this.partidaLlena = partidaLlena;
     }
 
     public EstadoPartida getEstadoPartida() {
@@ -155,10 +161,18 @@ public class DatosPartida {
         return marcador2;
     }
 
+    public boolean isCodigoInvalido() {
+        return codigoInvalido;
+    }
+
+    public boolean isPartidaLlena() {
+        return partidaLlena;
+    }
+
     public DatosPartida conEstado(EstadoPartida nuevoEstado) {
         return new DatosPartida(nuevoEstado, codigo, jugador1, jugador2, listos, confirmados, jugadorEnTurno, ganador, abandono,
                 tiempoRestante, resultado, estadoNave, tipoNave, coordenada, tirador, posicionInvalida,
-                tiempoAgotado, tablero1, tablero2, marcador1, marcador2);
+                tiempoAgotado, tablero1, tablero2, marcador1, marcador2, codigoInvalido, partidaLlena);
     }
 
     public String aContenido() {
@@ -187,6 +201,8 @@ public class DatosPartida {
         campos.put("tablero2", tableroATexto(tablero2));
         campos.put("marcador1", marcadorATexto(marcador1));
         campos.put("marcador2", marcadorATexto(marcador2));
+        campos.put("codigoInvalido", String.valueOf(codigoInvalido));
+        campos.put("partidaLlena", String.valueOf(partidaLlena));
         return Campos.codificar(campos);
     }
 
@@ -229,7 +245,9 @@ public class DatosPartida {
                 textoATablero(campos.get("tablero1")),
                 textoATablero(campos.get("tablero2")),
                 textoAMarcador(campos.get("marcador1")),
-                textoAMarcador(campos.get("marcador2")));
+                textoAMarcador(campos.get("marcador2")),
+                Boolean.parseBoolean(campos.get("codigoInvalido")),
+                Boolean.parseBoolean(campos.get("partidaLlena")));
     }
 
     private static List<String> separar(String texto) {
