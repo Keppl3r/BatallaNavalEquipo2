@@ -1,16 +1,11 @@
 package itson.battleship;
 
 import itson.battleship.controller.ControladorJuego;
-import itson.battleship.model.Barco;
-import itson.battleship.enums.ColorJugador;
-import itson.battleship.model.Coordenadas;
-import itson.battleship.model.Crucero;
+import itson.battleship.controller.IControlador;
+import itson.battleship.enums.EstadoJugador;
+import itson.battleship.model.IModel;
 import itson.battleship.model.Jugador;
-import itson.battleship.enums.OrientacionNave;
 import itson.battleship.model.Partida;
-import itson.battleship.model.PortaAviones;
-import itson.battleship.model.Submarino;
-import itson.battleship.model.Tablero;
 import itson.battleship.network.Conexion;
 import itson.battleship.network.DireccionLocal;
 import itson.battleship.network.Emisor;
@@ -19,9 +14,13 @@ import itson.battleship.network.IAvisoConexion;
 import itson.battleship.network.Receptor;
 import itson.battleship.network.ReceptorEnInterfaz;
 import itson.battleship.network.Serializador;
+import itson.battleship.observer.Observado;
 import itson.battleship.peer.ControladorPeer;
 import itson.battleship.peer.PartidaCopia;
 import itson.battleship.proxy.ProxyPeer;
+import itson.battleship.view.PantallaColocarNaves;
+import itson.battleship.view.PantallaLobby;
+import itson.battleship.view.PantallaPersonalizarFlota;
 import itson.battleship.view.PantallaPrincipal;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -37,8 +36,9 @@ import javax.swing.Timer;
  */
 public class main {
 
-    private static final String NOMBRE_HOST = "rodri";
-    private static final String NOMBRE_RIVAL = "ana";
+    private static final String NOMBRE_HOST = "Jugador 1";
+    private static final String NOMBRE_RIVAL = "Jugador 2";
+    private static final String CODIGO = "7T2PU";
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(new Runnable() {
@@ -51,7 +51,7 @@ public class main {
 
     private static void elegirRol() {
         Object[] opciones = {"Host", "Rival"};
-        int opcion = JOptionPane.showOptionDialog(null, "Como quieres entrar a la partida?", "Lanzar disparo",
+        int opcion = JOptionPane.showOptionDialog(null, "Como quieres entrar a la partida?", "Battleship",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[0]);
         if (opcion == 0) {
             iniciarHost();
@@ -63,16 +63,15 @@ public class main {
     }
 
     private static void iniciarHost() {
-        final Jugador host = new Jugador(NOMBRE_HOST, ColorJugador.AZUL, armarTablero1());
-        final Jugador rival = new Jugador(NOMBRE_RIVAL, ColorJugador.ROJO, armarTablero2());
-        host.confirmarTablero();
-        rival.confirmarTablero();
-        final Partida partida = new Partida("Batalla Naval", host, rival, 30);
+        final Jugador host = new Jugador(NOMBRE_HOST, null);
+        final Jugador rival = new Jugador(NOMBRE_RIVAL, null);
+        host.setEstado(EstadoJugador.LISTO);
+        final Partida partida = new Partida("Batalla Naval", CODIGO, host, rival, 30);
 
         JOptionPane panelEspera = new JOptionPane("Esperando a que el rival se conecte...\nTu IP es: "
                 + DireccionLocal.obtenerIp(), JOptionPane.INFORMATION_MESSAGE, JOptionPane.DEFAULT_OPTION,
                 null, new Object[]{});
-        final JDialog espera = panelEspera.createDialog("Lanzar disparo");
+        final JDialog espera = panelEspera.createDialog("Battleship");
         espera.setModal(false);
         espera.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         espera.setVisible(true);
@@ -104,9 +103,8 @@ public class main {
         Receptor receptor = new Receptor(conexion, serializador);
         receptor.setReceptorIntencion(new ReceptorEnInterfaz(proxy));
 
-        PantallaPrincipal pantalla = new PantallaPrincipal(controlador, partida, host);
-        partida.agregarObservador(pantalla);
-        partida.iniciar();
+        PantallaPersonalizarFlota perfil = crearPantallas(controlador, partida, partida, host);
+        perfil.setIp(DireccionLocal.obtenerIp());
 
         Timer revisarTiempo = new Timer(500, new ActionListener() {
             @Override
@@ -116,8 +114,8 @@ public class main {
         });
         revisarTiempo.start();
 
-        pantalla.setLocationRelativeTo(null);
-        pantalla.iniciar();
+        perfil.setLocationRelativeTo(null);
+        perfil.iniciar();
         proxy.enviarResultado(partida.obtenerDatos());
         receptor.iniciar();
     }
@@ -139,7 +137,7 @@ public class main {
             return;
         }
 
-        Jugador rival = new Jugador(NOMBRE_RIVAL, ColorJugador.ROJO, armarTablero2());
+        Jugador rival = new Jugador(NOMBRE_RIVAL, null);
         PartidaCopia copia = new PartidaCopia(rival);
         Serializador serializador = new Serializador();
         Emisor emisor = new Emisor(serializador, conexion);
@@ -148,43 +146,28 @@ public class main {
         Receptor receptor = new Receptor(conexion, serializador);
         receptor.setReceptorCopia(new ReceptorEnInterfaz(controladorPeer));
 
-        PantallaPrincipal pantalla = new PantallaPrincipal(controladorPeer, copia, rival);
-        copia.agregarObservador(pantalla);
+        PantallaPersonalizarFlota perfil = crearPantallas(controladorPeer, copia, copia, rival);
 
-        pantalla.setLocationRelativeTo(null);
-        pantalla.iniciar();
+        perfil.setLocationRelativeTo(null);
+        perfil.iniciar();
         receptor.iniciar();
     }
 
-    private static Tablero armarTablero1() {
-        Tablero tablero = new Tablero(10, 10);
-        tablero.colocarNave(new PortaAviones(OrientacionNave.HORIZONTAL), new Coordenadas(0, 0));
-        tablero.colocarNave(new PortaAviones(OrientacionNave.VERTICAL), new Coordenadas(9, 0));
-        tablero.colocarNave(new Crucero(OrientacionNave.HORIZONTAL), new Coordenadas(0, 3));
-        tablero.colocarNave(new Crucero(OrientacionNave.VERTICAL), new Coordenadas(5, 3));
-        tablero.colocarNave(new Submarino(OrientacionNave.HORIZONTAL), new Coordenadas(7, 5));
-        tablero.colocarNave(new Submarino(OrientacionNave.VERTICAL), new Coordenadas(0, 6));
-        tablero.colocarNave(new Submarino(OrientacionNave.HORIZONTAL), new Coordenadas(2, 8));
-        tablero.colocarNave(new Submarino(OrientacionNave.VERTICAL), new Coordenadas(9, 8));
-        tablero.colocarNave(new Barco(OrientacionNave.HORIZONTAL), new Coordenadas(7, 2));
-        tablero.colocarNave(new Barco(OrientacionNave.HORIZONTAL), new Coordenadas(3, 5));
-        tablero.colocarNave(new Barco(OrientacionNave.HORIZONTAL), new Coordenadas(7, 9));
-        return tablero;
-    }
+    private static PantallaPersonalizarFlota crearPantallas(IControlador controlador, IModel modelo,
+            Observado observado, Jugador jugador) {
+        PantallaPersonalizarFlota perfil = new PantallaPersonalizarFlota(controlador, modelo, jugador);
+        PantallaLobby lobby = new PantallaLobby(controlador, modelo, jugador);
+        PantallaColocarNaves colocarNaves = new PantallaColocarNaves(controlador, modelo, jugador);
+        PantallaPrincipal principal = new PantallaPrincipal(controlador, modelo, jugador);
 
-    private static Tablero armarTablero2() {
-        Tablero tablero = new Tablero(10, 10);
-        tablero.colocarNave(new PortaAviones(OrientacionNave.VERTICAL), new Coordenadas(0, 0));
-        tablero.colocarNave(new PortaAviones(OrientacionNave.HORIZONTAL), new Coordenadas(5, 9));
-        tablero.colocarNave(new Crucero(OrientacionNave.HORIZONTAL), new Coordenadas(2, 0));
-        tablero.colocarNave(new Crucero(OrientacionNave.VERTICAL), new Coordenadas(9, 2));
-        tablero.colocarNave(new Submarino(OrientacionNave.HORIZONTAL), new Coordenadas(4, 3));
-        tablero.colocarNave(new Submarino(OrientacionNave.VERTICAL), new Coordenadas(7, 3));
-        tablero.colocarNave(new Submarino(OrientacionNave.HORIZONTAL), new Coordenadas(1, 6));
-        tablero.colocarNave(new Submarino(OrientacionNave.VERTICAL), new Coordenadas(4, 6));
-        tablero.colocarNave(new Barco(OrientacionNave.HORIZONTAL), new Coordenadas(7, 0));
-        tablero.colocarNave(new Barco(OrientacionNave.HORIZONTAL), new Coordenadas(9, 7));
-        tablero.colocarNave(new Barco(OrientacionNave.HORIZONTAL), new Coordenadas(1, 9));
-        return tablero;
+        perfil.setPantallaLobby(lobby);
+        lobby.setPantallaColocarNaves(colocarNaves);
+        colocarNaves.setPantallaPrincipal(principal);
+
+        observado.agregarObservador(perfil);
+        observado.agregarObservador(lobby);
+        observado.agregarObservador(colocarNaves);
+        observado.agregarObservador(principal);
+        return perfil;
     }
 }
