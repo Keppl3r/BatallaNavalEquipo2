@@ -28,6 +28,7 @@ import java.util.List;
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public class ControladorPeer implements IControlador, IReceptorCopia, IAvisoDesconexion {
 
@@ -37,6 +38,17 @@ public class ControladorPeer implements IControlador, IReceptorCopia, IAvisoDesc
     public ControladorPeer(ICopiaPartida copia, IEnviadorIntencion enviador) {
         this.copia = copia;
         this.enviador = enviador;
+    }
+
+    @Override
+    public void crearPartida(Jugador host) {
+        throw new UnsupportedOperationException("Solo el host puede crear la partida");
+    }
+
+    @Override
+    public void unirsePartida(Jugador rival, String codigo) {
+        IntencionJugador intencion = IntencionJugador.unirse(rival.getNombre(), codigo);
+        enviador.enviarIntencion(new Mensaje(Mensaje.ACCION_JUGADOR, intencion.aContenido()));
     }
 
     @Override

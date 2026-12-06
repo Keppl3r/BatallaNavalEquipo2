@@ -19,6 +19,7 @@ import itson.battleship.network.NaveColocada;
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviadorResultado, IAvisoDesconexion {
 
@@ -26,6 +27,11 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
     private Jugador rival;
     private IControlador controlador;
     private DatosPartida ultimosDatos;
+
+    public ProxyPeer(IPublicadorResultado publicador) {
+        this.publicador = publicador;
+        this.rival = null;
+    }
 
     public ProxyPeer(IPublicadorResultado publicador, Jugador rival) {
         this.publicador = publicador;
@@ -39,6 +45,13 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
     @Override
     public void recibirIntencion(Mensaje mensaje) {
         IntencionJugador intencion = IntencionJugador.desdeContenido(mensaje.getContenido());
+        if (IntencionJugador.UNIRSE.equals(intencion.getAccion())) {
+            recibirUnirse(intencion);
+            return;
+        }
+        if (rival == null) {
+            return;
+        }
         if (IntencionJugador.LISTO.equals(intencion.getAccion())) {
             if (rival.getNombre().equals(intencion.getJugador())) {
                 controlador.marcarListo(rival);
@@ -62,6 +75,14 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
         }
     }
 
+    private void recibirUnirse(IntencionJugador intencion) {
+        Jugador candidato = new Jugador(intencion.getJugador(), null);
+        controlador.unirsePartida(candidato, intencion.getCodigo());
+        if (rival == null && ultimosDatos != null && candidato.getNombre().equals(ultimosDatos.getJugador2())) {
+            rival = candidato;
+        }
+    }
+
     private void recibirTableroRival(IntencionJugador intencion) {
         controlador.limpiarTablero(rival);
         for (NaveColocada nave : intencion.getNaves()) {
@@ -72,6 +93,9 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
 
     @Override
     public void conexionCerrada() {
+        if (rival == null) {
+            return;
+        }
         controlador.abandonarPartida(rival);
     }
 

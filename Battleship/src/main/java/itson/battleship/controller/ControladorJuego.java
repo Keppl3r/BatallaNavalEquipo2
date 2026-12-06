@@ -20,6 +20,7 @@ import itson.battleship.proxy.INotificadorRival;
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public class ControladorJuego implements IControlador {
 
@@ -33,6 +34,21 @@ public class ControladorJuego implements IControlador {
     public ControladorJuego(IPartida partida, INotificadorRival notificadorRival) {
         this.partida = partida;
         this.notificadorRival = notificadorRival;
+    }
+
+    public void setNotificadorRival(INotificadorRival notificadorRival) {
+        this.notificadorRival = notificadorRival;
+    }
+
+    @Override
+    public void crearPartida(Jugador host) {
+        partida.crearPartida(host);
+    }
+
+    @Override
+    public void unirsePartida(Jugador rival, String codigo) {
+        partida.unirsePartida(rival, codigo);
+        enviarAlRival(partida.obtenerDatos());
     }
 
     @Override
