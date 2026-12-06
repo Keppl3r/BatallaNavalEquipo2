@@ -254,8 +254,13 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
         if (datos == null) {
             return jugadores;
         }
-        jugadores.add(buscarJugador(datos.getJugador1()));
-        jugadores.add(buscarJugador(datos.getJugador2()));
+        if (datos.getJugador1().equals(jugadorLocal.getNombre())) {
+            jugadores.add(jugadorLocal);
+            jugadores.add(rival);
+        } else {
+            jugadores.add(rival);
+            jugadores.add(jugadorLocal);
+        }
         return jugadores;
     }
 
