@@ -22,6 +22,7 @@ public class Partida implements IPartida, IModel, Observado {
 
     private EstadoPartida estado;
     private String nombre;
+    private String codigo;
     private boolean posicionInvalida;
     private boolean tiempoAgotado;
     private Disparo ultimoDisparo;
@@ -35,6 +36,7 @@ public class Partida implements IPartida, IModel, Observado {
 
     public Partida(String nombre, Jugador jugador1, Jugador jugador2, int tiempoLimite) {
         this.nombre = nombre;
+        this.codigo = "";
         this.jugador1 = jugador1;
         this.jugador2 = jugador2;
         this.estado = EstadoPartida.ESPERANDO_TABLEROS;
@@ -46,6 +48,48 @@ public class Partida implements IPartida, IModel, Observado {
         this.ganador = null;
         this.tirador = null;
         this.coordenadaDisparo = null;
+    }
+
+    public Partida(String nombre, String codigo, Jugador host, Jugador rival, int tiempoLimite) {
+        this.nombre = nombre;
+        this.codigo = codigo;
+        this.jugador1 = host;
+        this.jugador2 = rival;
+        this.estado = EstadoPartida.ESPERANDO_JUGADOR;
+        this.observadores = new ArrayList<>();
+        this.turno = new Turno(host, rival, tiempoLimite);
+        this.posicionInvalida = false;
+        this.tiempoAgotado = false;
+        this.ultimoDisparo = null;
+        this.ganador = null;
+        this.tirador = null;
+        this.coordenadaDisparo = null;
+    }
+
+    @Override
+    public void marcarListo(Jugador jugador) {
+        jugador.marcarListo();
+        notificarObservadores();
+    }
+
+    @Override
+    public void iniciarPartida() {
+        cambiarEstado(EstadoPartida.ESPERANDO_TABLEROS);
+        notificarObservadores();
+    }
+
+    @Override
+    public boolean jugadoresListos() {
+        if (jugador1 == null || jugador2 == null) {
+            return false;
+        }
+        boolean hostListo = jugador1.estaListo();
+        boolean rivalListo = jugador2.estaListo();
+        return hostListo && rivalListo;
+    }
+
+    private void cambiarEstado(EstadoPartida estado) {
+        this.estado = estado;
     }
 
     public void iniciar() {
@@ -108,7 +152,19 @@ public class Partida implements IPartida, IModel, Observado {
         return obtenerDatos();
     }
 
+    @Override
     public DatosPartida obtenerDatos() {
+        String nombreEnTurno = "";
+        if (turno.obtenerJugadorEnTurno() != null) {
+            nombreEnTurno = turno.obtenerJugadorEnTurno().getNombre();
+        }
+        List<String> listos = new ArrayList<>();
+        if (jugador1.estaListo()) {
+            listos.add(jugador1.getNombre());
+        }
+        if (jugador2.estaListo()) {
+            listos.add(jugador2.getNombre());
+        }
         String nombreGanador = "";
         if (ganador != null) {
             nombreGanador = ganador.getNombre();
@@ -117,8 +173,8 @@ public class Partida implements IPartida, IModel, Observado {
         if (tirador != null) {
             nombreTirador = tirador.getNombre();
         }
-        return new DatosPartida(estado, jugador1.getNombre(), jugador2.getNombre(),
-                turno.obtenerJugadorEnTurno().getNombre(), nombreGanador, obtenerTiempoRestante(),
+        return new DatosPartida(estado, codigo, jugador1.getNombre(), jugador2.getNombre(), listos,
+                nombreEnTurno, nombreGanador, obtenerTiempoRestante(),
                 obtenerResultadoDisparo(), obtenerEstadoNaveImpactada(), obtenerTipoNaveImpactada(),
                 coordenadaDisparo, nombreTirador, posicionInvalida, tiempoAgotado,
                 ocultarNaves(obtenerTablero(jugador1)), ocultarNaves(obtenerTablero(jugador2)),
@@ -251,6 +307,11 @@ public class Partida implements IPartida, IModel, Observado {
     }
 
     @Override
+    public String obtenerCodigo() {
+        return codigo;
+    }
+
+    @Override
     public List<Jugador> obtenerJugadores() {
         List<Jugador> jugadores = new ArrayList<>();
         jugadores.add(jugador1);
@@ -269,8 +330,11 @@ public class Partida implements IPartida, IModel, Observado {
         MarcaCasilla[][] marcas = new MarcaCasilla[TAMANO_TABLERO][TAMANO_TABLERO];
         for (int y = 0; y < TAMANO_TABLERO; y++) {
             for (int x = 0; x < TAMANO_TABLERO; x++) {
-                Casilla casilla = tablero.getCasilla(new Coordenadas(x, y));
-                marcas[y][x] = calcularMarca(casilla);
+                if (tablero == null) {
+                    marcas[y][x] = MarcaCasilla.VACIA;
+                } else {
+                    marcas[y][x] = calcularMarca(tablero.getCasilla(new Coordenadas(x, y)));
+                }
             }
         }
         return marcas;
@@ -294,8 +358,11 @@ public class Partida implements IPartida, IModel, Observado {
 
     @Override
     public List<ConteoNaves> obtenerMarcador(Jugador jugador) {
-        List<Nave> naves = buscarNaves(jugador.getTablero());
         List<ConteoNaves> marcador = new ArrayList<>();
+        if (jugador.getTablero() == null) {
+            return marcador;
+        }
+        List<Nave> naves = buscarNaves(jugador.getTablero());
         for (String tipo : TIPOS_NAVE) {
             int total = 0;
             int sinDanos = 0;

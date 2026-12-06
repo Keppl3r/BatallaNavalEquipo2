@@ -34,6 +34,8 @@ public interface IModel {
 
     boolean esCoordenadaDentroDelTablero(Coordenadas coord);
 
+    String obtenerCodigo();
+
     List<Jugador> obtenerJugadores();
 
     Jugador obtenerTirador();

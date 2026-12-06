@@ -97,7 +97,7 @@ public class main {
     private static void mostrarJuegoHost(Partida partida, Jugador host, Jugador rival, Conexion conexion) {
         Serializador serializador = new Serializador();
         Emisor emisor = new Emisor(serializador, conexion);
-        ProxyPeer proxy = new ProxyPeer(emisor, rival.getNombre());
+        ProxyPeer proxy = new ProxyPeer(emisor, rival);
         final ControladorJuego controlador = new ControladorJuego(partida, proxy);
         proxy.setControlador(controlador);
 

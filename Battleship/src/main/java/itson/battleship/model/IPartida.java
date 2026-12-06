@@ -11,4 +11,12 @@ public interface IPartida {
     DatosPartida realizarDisparo(Coordenadas coord);
 
     DatosPartida revisarTiempo();
+
+    void marcarListo(Jugador jugador);
+
+    boolean jugadoresListos();
+
+    void iniciarPartida();
+
+    DatosPartida obtenerDatos();
 }
