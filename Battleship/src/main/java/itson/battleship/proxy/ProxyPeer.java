@@ -5,6 +5,7 @@ import itson.battleship.enums.EstadoPartida;
 import itson.battleship.model.Coordenadas;
 import itson.battleship.model.Jugador;
 import itson.battleship.network.DatosPartida;
+import itson.battleship.network.IAvisoDesconexion;
 import itson.battleship.network.IEnviadorResultado;
 import itson.battleship.network.IPublicadorResultado;
 import itson.battleship.network.IReceptorIntencion;
@@ -17,8 +18,9 @@ import itson.battleship.network.NaveColocada;
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
+ *          Luis Francisco Salido Varela - 187523
  */
-public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviadorResultado {
+public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviadorResultado, IAvisoDesconexion {
 
     private IPublicadorResultado publicador;
     private Jugador rival;
@@ -49,6 +51,10 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
             if (rival.getNombre().equals(intencion.getJugador())) {
                 recibirTableroRival(intencion);
             }
+        } else if (IntencionJugador.ABANDONAR.equals(intencion.getAccion())) {
+            if (rival.getNombre().equals(intencion.getJugador())) {
+                controlador.abandonarPartida(rival);
+            }
         } else if (IntencionJugador.PERFIL.equals(intencion.getAccion())) {
             controlador.cambiarNombre(rival, intencion.getJugador());
         } else {
@@ -62,6 +68,11 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
             controlador.colocarNave(rival, nave.getTipo(), nave.getOrientacion(), nave.getPosicion());
         }
         controlador.confirmarTablero(rival);
+    }
+
+    @Override
+    public void conexionCerrada() {
+        controlador.abandonarPartida(rival);
     }
 
     @Override

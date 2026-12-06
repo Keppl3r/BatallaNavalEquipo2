@@ -19,6 +19,7 @@ import itson.battleship.proxy.INotificadorRival;
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
+ *          Luis Francisco Salido Varela - 187523
  */
 public class ControladorJuego implements IControlador {
 
@@ -92,6 +93,12 @@ public class ControladorJuego implements IControlador {
     @Override
     public void confirmarPerfil(Jugador jugador) {
         partida.confirmarPerfil(jugador);
+    }
+
+    @Override
+    public void abandonarPartida(Jugador jugador) {
+        partida.abandonarPartida(jugador);
+        enviarAlRival(partida.obtenerDatos());
     }
 
     public void revisarTiempo() {

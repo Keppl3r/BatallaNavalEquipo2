@@ -38,6 +38,8 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
     private boolean posicionInvalida;
     private List<Observador> observadores;
     private ConfiguracionPerfil perfilLocal;
+    private boolean rivalDesconectado;
+    private Jugador ganadorLocal;
 
     public PartidaCopia(Jugador jugadorLocal) {
         this.jugadorLocal = jugadorLocal;
@@ -46,6 +48,8 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
         this.posicionInvalida = false;
         this.observadores = new ArrayList<>();
         this.perfilLocal = new ConfiguracionPerfil(jugadorLocal);
+        this.rivalDesconectado = false;
+        this.ganadorLocal = null;
     }
 
     @Override
@@ -157,6 +161,9 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
 
     @Override
     public EstadoPartida obtenerEstadoPartida() {
+        if (rivalDesconectado) {
+            return EstadoPartida.FINALIZADA;
+        }
         if (datos == null) {
             return EstadoPartida.ESPERANDO_JUGADOR;
         }
@@ -165,6 +172,9 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
 
     @Override
     public Jugador obtenerGanador() {
+        if (rivalDesconectado) {
+            return ganadorLocal;
+        }
         if (datos == null) {
             return null;
         }
@@ -407,6 +417,22 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
 
     @Override
     public boolean hayAbandono() {
+        if (rivalDesconectado) {
+            return true;
+        }
         return datos != null && !datos.getAbandono().isEmpty();
+    }
+
+    @Override
+    public void registrarAbandonoRival() {
+        if (rival == null || obtenerEstadoPartida() == EstadoPartida.FINALIZADA) {
+            return;
+        }
+        if (obtenerEstadoPartida() == EstadoPartida.EN_CURSO) {
+            ganadorLocal = jugadorLocal;
+        }
+        rival.setEstado(EstadoJugador.ABANDONADO);
+        rivalDesconectado = true;
+        notificarObservadores();
     }
 }
