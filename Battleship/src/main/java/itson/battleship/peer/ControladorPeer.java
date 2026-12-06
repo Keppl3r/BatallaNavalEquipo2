@@ -4,11 +4,14 @@ import itson.battleship.controller.IControlador;
 import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.OrientacionNave;
 import itson.battleship.enums.ResultadoColocacion;
+import itson.battleship.model.Barco;
 import itson.battleship.model.Coordenadas;
-import itson.battleship.model.FabricaNaves;
+import itson.battleship.model.Crucero;
 import itson.battleship.model.ICopiaPartida;
 import itson.battleship.model.Jugador;
 import itson.battleship.model.Nave;
+import itson.battleship.model.PortaAviones;
+import itson.battleship.model.Submarino;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.network.IEnviadorIntencion;
 import itson.battleship.network.IReceptorCopia;
@@ -56,7 +59,7 @@ public class ControladorPeer implements IControlador, IReceptorCopia {
 
     @Override
     public ResultadoColocacion colocarNave(Jugador jugador, String tipo, OrientacionNave orientacion, Coordenadas coord) {
-        return copia.colocarNave(jugador, FabricaNaves.crearNave(tipo, orientacion), coord);
+        return copia.colocarNave(jugador, crearNave(tipo, orientacion), coord);
     }
 
     @Override
@@ -99,5 +102,18 @@ public class ControladorPeer implements IControlador, IReceptorCopia {
     @Override
     public void recibirCopia(Mensaje mensaje) {
         copia.actualizarCopia(DatosPartida.desdeContenido(mensaje.getContenido()));
+    }
+
+    private Nave crearNave(String tipo, OrientacionNave orientacion) {
+        switch (tipo) {
+            case "PortaAviones":
+                return new PortaAviones(orientacion);
+            case "Crucero":
+                return new Crucero(orientacion);
+            case "Submarino":
+                return new Submarino(orientacion);
+            default:
+                return new Barco(orientacion);
+        }
     }
 }

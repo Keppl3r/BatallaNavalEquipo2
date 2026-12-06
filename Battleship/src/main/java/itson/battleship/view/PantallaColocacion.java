@@ -59,7 +59,7 @@ public class PantallaColocacion implements Observador {
     private JButton btnLimpiar;
     private JButton btnConfirmar;
 
-    private PantallaPrincipal pantallaJuego;
+    private PantallaPrincipal pantallaPrincipal;
     private boolean juegoIniciado;
 
     public PantallaColocacion(IControlador controlador, IModel modelo, Jugador jugador) {
@@ -70,8 +70,8 @@ public class PantallaColocacion implements Observador {
         this.juegoIniciado = false;
     }
 
-    public void setPantallaJuego(PantallaPrincipal pantallaJuego) {
-        this.pantallaJuego = pantallaJuego;
+    public void setPantallaPrincipal(PantallaPrincipal pantallaPrincipal) {
+        this.pantallaPrincipal = pantallaPrincipal;
     }
 
     public void iniciar() {
@@ -135,33 +135,42 @@ public class PantallaColocacion implements Observador {
     }
 
     // eventos
-    public void soltarNave(String tipo, OrientacionNave orientacion, Coordenadas coord) {
-        ResultadoColocacion resultado = controlador.colocarNave(jugador, tipo, orientacion, coord);
-        mostrarResultado(resultado, tipo);
+    public void hacerClicEnNave(String tipo) {
+        tipoSeleccionado = tipo;
+        ponerMensaje("Nave elegida: " + tipo);
+    }
+
+    public void hacerClicEnCasilla(Coordenadas coord) {
+        if (tipoSeleccionado == null) {
+            ponerMensaje("Primero elige una nave");
+            return;
+        }
+        ResultadoColocacion resultado = controlador.colocarNave(jugador, tipoSeleccionado, orientacion, coord);
+        mostrarResultado(resultado, tipoSeleccionado);
         if (resultado == ResultadoColocacion.NAVE_CERCA) {
             casillas[coord.getY()][coord.getX()].setBackground(Color.RED);
         }
     }
 
-    public void presionarLimpiar() {
+    public void hacerClicEnLimpiar() {
         controlador.limpiarTablero(jugador);
     }
 
-    public void presionarConfirmar() {
+    public void hacerClicEnConfirmar() {
         if (!modelo.estaFlotaCompleta(jugador)) {
-            mostrarMensaje("Debes colocar todas las naves para confirmar. Faltan: " + describirFaltantes());
+            ponerMensaje("Debes colocar todas las naves para confirmar. Faltan: " + describirFaltantes());
             return;
         }
         int respuesta = JOptionPane.showConfirmDialog(frame, "Una vez confirmado, ya no podras modificar tu tablero",
                 "Confirmar tablero", JOptionPane.YES_NO_OPTION);
         if (respuesta == JOptionPane.YES_OPTION) {
-            aceptarConfirmacion();
+            hacerClicEnAceptar();
         } else {
-            mostrarMensaje("Confirmacion cancelada");
+            ponerMensaje("Confirmacion cancelada");
         }
     }
 
-    public void aceptarConfirmacion() {
+    public void hacerClicEnAceptar() {
         controlador.confirmarTablero(jugador);
     }
 
@@ -173,7 +182,7 @@ public class PantallaColocacion implements Observador {
         }
         if (modelo.obtenerEstadoPartida() == EstadoPartida.EN_CURSO) {
             juegoIniciado = true;
-            mostrarJuego();
+            mostrarPrincipal();
             return;
         }
         boolean listo = modelo.tableroConfirmado(jugador);
@@ -185,17 +194,17 @@ public class PantallaColocacion implements Observador {
 
         btnLimpiar.setEnabled(false);
         btnConfirmar.setEnabled(false);
-        if (modelo.ambosConfirmaron()) {
-            mostrarMensaje("Ambos tableros confirmados. Comienza la partida");
+        if (modelo.tablerosConfirmados()) {
+            ponerMensaje("Ambos tableros confirmados. Comienza la partida");
         } else {
-            mostrarMensaje("Tablero confirmado. Esperando a que tu rival confirme el suyo...");
+            ponerMensaje("Tablero confirmado. Esperando a que tu rival confirme el suyo...");
         }
     }
 
-    private void mostrarJuego() {
-        if (pantallaJuego != null) {
-            pantallaJuego.setLocationRelativeTo(null);
-            pantallaJuego.iniciar();
+    private void mostrarPrincipal() {
+        if (pantallaPrincipal != null) {
+            pantallaPrincipal.setLocationRelativeTo(null);
+            pantallaPrincipal.iniciar();
         }
         frame.setVisible(false);
     }
@@ -221,25 +230,25 @@ public class PantallaColocacion implements Observador {
         boolean completa = modelo.estaFlotaCompleta(jugador);
         btnConfirmar.setEnabled(completa);
         if (completa) {
-            mostrarMensaje("Todas las naves colocadas correctamente. Confirma tu tablero");
+            ponerMensaje("Todas las naves colocadas correctamente. Confirma tu tablero");
         } else {
-            mostrarMensaje("Debes colocar todas las naves para confirmar. Faltan: " + describirFaltantes());
+            ponerMensaje("Debes colocar todas las naves para confirmar. Faltan: " + describirFaltantes());
         }
     }
 
     private void mostrarResultado(ResultadoColocacion resultado, String tipo) {
         switch (resultado) {
             case FUERA_DEL_TABLERO:
-                mostrarMensaje("La nave no cabe en esa posicion");
+                ponerMensaje("La nave no cabe en esa posicion");
                 break;
             case NAVE_CERCA:
-                mostrarMensaje("Posicion invalida: la nave no puede quedar pegada a otra");
+                ponerMensaje("Posicion invalida: la nave no puede quedar pegada a otra");
                 break;
             case TIPO_AGOTADO:
-                mostrarMensaje("Ya colocaste todos los " + tipo + " permitidos");
+                ponerMensaje("Ya colocaste todos los " + tipo + " permitidos");
                 break;
             case TABLERO_CONFIRMADO:
-                mostrarMensaje("Tu tablero ya esta confirmado");
+                ponerMensaje("Tu tablero ya esta confirmado");
                 break;
         }
     }
@@ -255,17 +264,10 @@ public class PantallaColocacion implements Observador {
         return texto.trim();
     }
 
-    private void mostrarMensaje(String mensaje) {
+    private void ponerMensaje(String mensaje) {
         lblMensaje.setText(mensaje);
     }
 
-    private void seleccionarCasilla(int x, int y) {
-        if (tipoSeleccionado == null) {
-            mostrarMensaje("Primero elige una nave");
-            return;
-        }
-        soltarNave(tipoSeleccionado, orientacion, new Coordenadas(x, y));
-    }
 
     private void girar() {
         if (orientacion == OrientacionNave.HORIZONTAL) {
@@ -289,7 +291,7 @@ public class PantallaColocacion implements Observador {
         }
 
         public void actionPerformed(ActionEvent event) {
-            seleccionarCasilla(x, y);
+            hacerClicEnCasilla(new Coordenadas(x, y));
         }
     }
 
@@ -311,22 +313,21 @@ public class PantallaColocacion implements Observador {
         }
 
         public void actionPerformed(ActionEvent event) {
-            tipoSeleccionado = tipo;
-            mostrarMensaje("Nave elegida: " + tipo);
+            hacerClicEnNave(tipo);
         }
     }
 
     class LimpiarListener implements ActionListener {
 
         public void actionPerformed(ActionEvent event) {
-            presionarLimpiar();
+            hacerClicEnLimpiar();
         }
     }
 
     class ConfirmarListener implements ActionListener {
 
         public void actionPerformed(ActionEvent event) {
-            presionarConfirmar();
+            hacerClicEnConfirmar();
         }
     }
 

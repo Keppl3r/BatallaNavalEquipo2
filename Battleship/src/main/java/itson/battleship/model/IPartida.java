@@ -30,7 +30,7 @@ public interface IPartida {
 
     boolean confirmarTablero(Jugador jugador);
 
-    boolean ambosConfirmaron();
+    boolean tablerosConfirmados();
 
     void iniciar();
 

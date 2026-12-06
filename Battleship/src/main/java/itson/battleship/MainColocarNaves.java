@@ -99,7 +99,7 @@ public class MainColocarNaves {
 
         PantallaColocacion colocacion = new PantallaColocacion(controlador, partida, host);
         PantallaPrincipal juego = new PantallaPrincipal(controlador, partida, host);
-        colocacion.setPantallaJuego(juego);
+        colocacion.setPantallaPrincipal(juego);
         partida.agregarObservador(colocacion);
         partida.agregarObservador(juego);
 
@@ -144,7 +144,7 @@ public class MainColocarNaves {
 
         PantallaColocacion colocacion = new PantallaColocacion(controladorPeer, copia, rival);
         PantallaPrincipal juego = new PantallaPrincipal(controladorPeer, copia, rival);
-        colocacion.setPantallaJuego(juego);
+        colocacion.setPantallaPrincipal(juego);
         copia.agregarObservador(colocacion);
         copia.agregarObservador(juego);
 

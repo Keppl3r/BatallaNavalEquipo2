@@ -3,10 +3,14 @@ package itson.battleship.controller;
 import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.OrientacionNave;
 import itson.battleship.enums.ResultadoColocacion;
+import itson.battleship.model.Barco;
 import itson.battleship.model.Coordenadas;
-import itson.battleship.model.FabricaNaves;
+import itson.battleship.model.Crucero;
 import itson.battleship.model.IPartida;
 import itson.battleship.model.Jugador;
+import itson.battleship.model.Nave;
+import itson.battleship.model.PortaAviones;
+import itson.battleship.model.Submarino;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.proxy.INotificadorRival;
 
@@ -55,7 +59,7 @@ public class ControladorJuego implements IControlador {
 
     @Override
     public ResultadoColocacion colocarNave(Jugador jugador, String tipo, OrientacionNave orientacion, Coordenadas coord) {
-        return partida.colocarNave(jugador, FabricaNaves.crearNave(tipo, orientacion), coord);
+        return partida.colocarNave(jugador, crearNave(tipo, orientacion), coord);
     }
 
     @Override
@@ -68,7 +72,7 @@ public class ControladorJuego implements IControlador {
         if (!partida.confirmarTablero(jugador)) {
             return;
         }
-        if (partida.ambosConfirmaron()) {
+        if (partida.tablerosConfirmados()) {
             partida.iniciar();
         }
         enviarAlRival(partida.obtenerDatos());
@@ -94,6 +98,19 @@ public class ControladorJuego implements IControlador {
         DatosPartida datos = partida.revisarTiempo();
         if (datos != null) {
             enviarAlRival(datos);
+        }
+    }
+
+    private Nave crearNave(String tipo, OrientacionNave orientacion) {
+        switch (tipo) {
+            case "PortaAviones":
+                return new PortaAviones(orientacion);
+            case "Crucero":
+                return new Crucero(orientacion);
+            case "Submarino":
+                return new Submarino(orientacion);
+            default:
+                return new Barco(orientacion);
         }
     }
 

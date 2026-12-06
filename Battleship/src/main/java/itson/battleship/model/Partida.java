@@ -465,13 +465,8 @@ public class Partida implements IPartida, IModel, Observado {
     }
 
     @Override
-    public boolean ambosConfirmaron() {
+    public boolean tablerosConfirmados() {
         return tableroConfirmado(jugador1) && tableroConfirmado(jugador2);
-    }
-
-    @Override
-    public EstadoJugador obtenerEstadoJugador(Jugador jugador) {
-        return jugador.getEstado();
     }
 
     @Override

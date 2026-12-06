@@ -349,16 +349,11 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
     }
 
     @Override
-    public boolean ambosConfirmaron() {
+    public boolean tablerosConfirmados() {
         if (rival == null) {
             return false;
         }
         return tableroConfirmado(jugadorLocal) && tableroConfirmado(rival);
-    }
-
-    @Override
-    public EstadoJugador obtenerEstadoJugador(Jugador jugador) {
-        return jugador.getEstado();
     }
 
     @Override

@@ -94,7 +94,7 @@ public class ColocarNavesTest {
         controlador.confirmarTablero(jugador1);
 
         assertFalse(partida.estaFlotaCompleta(jugador1));
-        assertEquals(EstadoJugador.CONFIGURANDO, partida.obtenerEstadoJugador(jugador1));
+        assertEquals(EstadoJugador.CONFIGURANDO, jugador1.getEstado());
     }
 
     @Test
@@ -104,8 +104,8 @@ public class ColocarNavesTest {
         controlador.confirmarTablero(jugador1);
 
         assertTrue(partida.estaFlotaCompleta(jugador1));
-        assertEquals(EstadoJugador.LISTO, partida.obtenerEstadoJugador(jugador1));
-        assertFalse(partida.ambosConfirmaron());
+        assertEquals(EstadoJugador.LISTO, jugador1.getEstado());
+        assertFalse(partida.tablerosConfirmados());
     }
 
     @Test
@@ -128,7 +128,7 @@ public class ColocarNavesTest {
         controlador.confirmarTablero(jugador1);
         controlador.confirmarTablero(jugador2);
 
-        assertTrue(partida.ambosConfirmaron());
+        assertTrue(partida.tablerosConfirmados());
     }
 
     private void colocarFlota(Jugador jugador) {
