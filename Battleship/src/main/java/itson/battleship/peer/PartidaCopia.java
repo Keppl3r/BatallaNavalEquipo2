@@ -19,6 +19,7 @@ import java.util.List;
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Kevin Adrian Mendoza Moreno - 215752
  */
 public class PartidaCopia implements ICopiaPartida, IModel, Observado {
 
@@ -51,13 +52,17 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
         if (rival == null || !rival.getNombre().equals(nombreRival)) {
             rival = new Jugador(nombreRival, null, null);
         }
-        if (datos.getListos().contains(jugadorLocal.getNombre())) {
-            jugadorLocal.setEstado(EstadoJugador.LISTO);
-        }
-        if (datos.getListos().contains(rival.getNombre())) {
-            rival.setEstado(EstadoJugador.LISTO);
-        }
+        actualizarEstado(jugadorLocal);
+        actualizarEstado(rival);
         notificarObservadores();
+    }
+
+    private void actualizarEstado(Jugador jugador) {
+        if (datos.getListos().contains(jugador.getNombre())) {
+            jugador.setEstado(EstadoJugador.LISTO);
+        } else if (datos.getEstadoPartida() == EstadoPartida.EN_CURSO) {
+            jugador.setEstado(EstadoJugador.JUGANDO);
+        }
     }
 
     @Override
@@ -265,5 +270,53 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
             return datos.getMarcador1();
         }
         return datos.getMarcador2();
+    }
+
+    @Override
+    public int obtenerNavesPendientes(Jugador jugador, String tipo) {
+        if (jugador.getTablero() == null) {
+            return 0;
+        }
+        return jugador.getTablero().contarNavesPendientes(tipo);
+    }
+
+    @Override
+    public boolean estaFlotaCompleta(Jugador jugador) {
+        if (jugador.getTablero() == null) {
+            return false;
+        }
+        return jugador.getTablero().estaFlotaCompleta();
+    }
+
+    @Override
+    public boolean[][] obtenerCasillasOcupadas(Jugador jugador) {
+        if (jugador.getTablero() == null) {
+            return new boolean[TAMANO_TABLERO][TAMANO_TABLERO];
+        }
+        return jugador.getTablero().obtenerCasillasOcupadas();
+    }
+
+    @Override
+    public boolean tableroConfirmado(Jugador jugador) {
+        if (jugador == jugadorLocal) {
+            return jugadorLocal.getTablero() != null && jugadorLocal.getTablero().estaConfirmado();
+        }
+        if (datos == null) {
+            return false;
+        }
+        return datos.getConfirmados().contains(jugador.getNombre());
+    }
+
+    @Override
+    public boolean ambosConfirmaron() {
+        if (rival == null) {
+            return false;
+        }
+        return tableroConfirmado(jugadorLocal) && tableroConfirmado(rival);
+    }
+
+    @Override
+    public EstadoJugador obtenerEstadoJugador(Jugador jugador) {
+        return jugador.getEstado();
     }
 }

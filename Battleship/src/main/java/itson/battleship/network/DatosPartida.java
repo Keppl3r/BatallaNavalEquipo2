@@ -24,6 +24,7 @@ public class DatosPartida {
     private String jugador1;
     private String jugador2;
     private List<String> listos;
+    private List<String> confirmados;
     private String jugadorEnTurno;
     private String ganador;
     private int tiempoRestante;
@@ -40,7 +41,8 @@ public class DatosPartida {
     private List<ConteoNaves> marcador2;
 
     public DatosPartida(EstadoPartida estadoPartida, String codigo, String jugador1, String jugador2,
-            List<String> listos, String jugadorEnTurno, String ganador, int tiempoRestante, ResultadoDisparo resultado, EstadoNave estadoNave,
+            List<String> listos, List<String> confirmados, String jugadorEnTurno, String ganador,
+            int tiempoRestante, ResultadoDisparo resultado, EstadoNave estadoNave,
             String tipoNave, Coordenadas coordenada, String tirador, boolean posicionInvalida,
             boolean tiempoAgotado, MarcaCasilla[][] tablero1, MarcaCasilla[][] tablero2,
             List<ConteoNaves> marcador1, List<ConteoNaves> marcador2) {
@@ -49,6 +51,7 @@ public class DatosPartida {
         this.jugador1 = jugador1;
         this.jugador2 = jugador2;
         this.listos = listos;
+        this.confirmados = confirmados;
         this.jugadorEnTurno = jugadorEnTurno;
         this.ganador = ganador;
         this.tiempoRestante = tiempoRestante;
@@ -75,6 +78,10 @@ public class DatosPartida {
 
     public List<String> getListos() {
         return listos;
+    }
+
+    public List<String> getConfirmados() {
+        return confirmados;
     }
 
     public String getJugador1() {
@@ -142,7 +149,7 @@ public class DatosPartida {
     }
 
     public DatosPartida conEstado(EstadoPartida nuevoEstado) {
-        return new DatosPartida(nuevoEstado, codigo, jugador1, jugador2, listos, jugadorEnTurno, ganador,
+        return new DatosPartida(nuevoEstado, codigo, jugador1, jugador2, listos, confirmados, jugadorEnTurno, ganador,
                 tiempoRestante, resultado, estadoNave, tipoNave, coordenada, tirador, posicionInvalida,
                 tiempoAgotado, tablero1, tablero2, marcador1, marcador2);
     }
@@ -154,6 +161,7 @@ public class DatosPartida {
         campos.put("jugador1", jugador1);
         campos.put("jugador2", jugador2);
         campos.put("listos", String.join(",", listos));
+        campos.put("confirmados", String.join(",", confirmados));
         campos.put("jugadorEnTurno", jugadorEnTurno);
         campos.put("ganador", ganador);
         campos.put("tiempoRestante", String.valueOf(tiempoRestante));
@@ -198,6 +206,7 @@ public class DatosPartida {
                 campos.get("jugador1"),
                 campos.get("jugador2"),
                 separar(campos.get("listos")),
+                separar(campos.get("confirmados")),
                 campos.get("jugadorEnTurno"),
                 campos.get("ganador"),
                 Integer.parseInt(campos.get("tiempoRestante")),

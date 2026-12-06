@@ -12,11 +12,13 @@ public abstract class Nave {
     private OrientacionNave orientacion;
     private EstadoNave estado;
     private int cantidadImpactos;
+    private Coordenadas posicion;
 
     public Nave(OrientacionNave orientacion) {
         this.orientacion = orientacion;
         this.estado = EstadoNave.SIN_DANOS;
         this.cantidadImpactos = 0;
+        this.posicion = null;
     }
 
     public abstract int getLongitud();
@@ -44,5 +46,13 @@ public abstract class Nave {
 
     public String getTipo() {
         return getClass().getSimpleName();
+    }
+
+    public Coordenadas getPosicion() {
+        return posicion;
+    }
+
+    public void setPosicion(Coordenadas posicion) {
+        this.posicion = posicion;
     }
 }

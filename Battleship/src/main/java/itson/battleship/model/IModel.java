@@ -2,6 +2,7 @@ package itson.battleship.model;
 
 import itson.battleship.enums.ResultadoDisparo;
 import itson.battleship.enums.EstadoPartida;
+import itson.battleship.enums.EstadoJugador;
 import itson.battleship.enums.EstadoNave;
 import itson.battleship.enums.MarcaCasilla;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.List;
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Kevin Adrian Mendoza Moreno - 215752
  */
 public interface IModel {
 
@@ -43,4 +45,16 @@ public interface IModel {
     MarcaCasilla[][] obtenerTablero(Jugador jugador);
 
     List<ConteoNaves> obtenerMarcador(Jugador jugador);
+
+    int obtenerNavesPendientes(Jugador jugador, String tipo);
+
+    boolean estaFlotaCompleta(Jugador jugador);
+
+    boolean[][] obtenerCasillasOcupadas(Jugador jugador);
+
+    boolean tableroConfirmado(Jugador jugador);
+
+    boolean ambosConfirmaron();
+
+    EstadoJugador obtenerEstadoJugador(Jugador jugador);
 }

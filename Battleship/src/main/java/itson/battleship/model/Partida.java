@@ -5,6 +5,7 @@ import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.EstadoJugador;
 import itson.battleship.enums.EstadoNave;
 import itson.battleship.enums.MarcaCasilla;
+import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.observer.Observado;
 import itson.battleship.observer.Observador;
@@ -14,6 +15,7 @@ import java.util.List;
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Kevin Adrian Mendoza Moreno - 215752
  */
 public class Partida implements IPartida, IModel, Observado {
 
@@ -92,12 +94,38 @@ public class Partida implements IPartida, IModel, Observado {
         this.estado = estado;
     }
 
+    @Override
     public void iniciar() {
         turno.seleccionarPrimerTurno();
         turno.iniciarTiempo();
         jugador1.setEstado(EstadoJugador.JUGANDO);
         jugador2.setEstado(EstadoJugador.JUGANDO);
         estado = EstadoPartida.EN_CURSO;
+        notificarObservadores();
+    }
+
+    @Override
+    public ResultadoColocacion colocarNave(Jugador jugador, Nave nave, Coordenadas coord) {
+        ResultadoColocacion resultado = jugador.getTablero().colocarNave(nave, coord);
+        if (resultado == ResultadoColocacion.COLOCADA) {
+            notificarObservadores();
+        }
+        return resultado;
+    }
+
+    @Override
+    public void limpiarTablero(Jugador jugador) {
+        jugador.getTablero().limpiar();
+        notificarObservadores();
+    }
+
+    @Override
+    public boolean confirmarTablero(Jugador jugador) {
+        boolean confirmado = jugador.confirmarTablero();
+        if (confirmado) {
+            notificarObservadores();
+        }
+        return confirmado;
     }
 
     @Override
@@ -165,6 +193,13 @@ public class Partida implements IPartida, IModel, Observado {
         if (jugador2.estaListo()) {
             listos.add(jugador2.getNombre());
         }
+        List<String> confirmados = new ArrayList<>();
+        if (tableroConfirmado(jugador1)) {
+            confirmados.add(jugador1.getNombre());
+        }
+        if (tableroConfirmado(jugador2)) {
+            confirmados.add(jugador2.getNombre());
+        }
         String nombreGanador = "";
         if (ganador != null) {
             nombreGanador = ganador.getNombre();
@@ -174,7 +209,7 @@ public class Partida implements IPartida, IModel, Observado {
             nombreTirador = tirador.getNombre();
         }
         return new DatosPartida(estado, codigo, jugador1.getNombre(), jugador2.getNombre(), listos,
-                nombreEnTurno, nombreGanador, obtenerTiempoRestante(),
+                confirmados, nombreEnTurno, nombreGanador, obtenerTiempoRestante(),
                 obtenerResultadoDisparo(), obtenerEstadoNaveImpactada(), obtenerTipoNaveImpactada(),
                 coordenadaDisparo, nombreTirador, posicionInvalida, tiempoAgotado,
                 ocultarNaves(obtenerTablero(jugador1)), ocultarNaves(obtenerTablero(jugador2)),
@@ -396,5 +431,38 @@ public class Partida implements IPartida, IModel, Observado {
             }
         }
         return naves;
+    }
+
+    @Override
+    public int obtenerNavesPendientes(Jugador jugador, String tipo) {
+        return jugador.getTablero().contarNavesPendientes(tipo);
+    }
+
+    @Override
+    public boolean estaFlotaCompleta(Jugador jugador) {
+        return jugador.getTablero().estaFlotaCompleta();
+    }
+
+    @Override
+    public boolean[][] obtenerCasillasOcupadas(Jugador jugador) {
+        return jugador.getTablero().obtenerCasillasOcupadas();
+    }
+
+    @Override
+    public boolean tableroConfirmado(Jugador jugador) {
+        if (jugador.getTablero() == null) {
+            return false;
+        }
+        return jugador.getTablero().estaConfirmado();
+    }
+
+    @Override
+    public boolean ambosConfirmaron() {
+        return tableroConfirmado(jugador1) && tableroConfirmado(jugador2);
+    }
+
+    @Override
+    public EstadoJugador obtenerEstadoJugador(Jugador jugador) {
+        return jugador.getEstado();
     }
 }

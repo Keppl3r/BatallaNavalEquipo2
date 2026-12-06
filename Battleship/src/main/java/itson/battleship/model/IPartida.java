@@ -1,10 +1,12 @@
 package itson.battleship.model;
 
+import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.network.DatosPartida;
 
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Kevin Adrian Mendoza Moreno - 215752
  */
 public interface IPartida {
 
@@ -19,4 +21,14 @@ public interface IPartida {
     void iniciarPartida();
 
     DatosPartida obtenerDatos();
+
+    ResultadoColocacion colocarNave(Jugador jugador, Nave nave, Coordenadas coord);
+
+    void limpiarTablero(Jugador jugador);
+
+    boolean confirmarTablero(Jugador jugador);
+
+    boolean ambosConfirmaron();
+
+    void iniciar();
 }

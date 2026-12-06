@@ -6,8 +6,11 @@ import itson.battleship.enums.EstadoJugador;
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Kevin Adrian Mendoza Moreno - 215752
  */
 public class Jugador {
+
+    private static final int TAMANO_TABLERO = 10;
 
     private String nombre;
     private EstadoJugador estado;
@@ -24,7 +27,7 @@ public class Jugador {
     public Jugador(String nombre, ColorJugador color) {
         this.nombre = nombre;
         this.color = color;
-        this.tablero = null;
+        this.tablero = new Tablero(TAMANO_TABLERO, TAMANO_TABLERO);
         this.estado = EstadoJugador.CONFIGURANDO;
     }
 
@@ -33,8 +36,12 @@ public class Jugador {
         this.color = color;
     }
 
-    public void confirmarTablero() {
+    public boolean confirmarTablero() {
+        if (!tablero.confirmar()) {
+            return false;
+        }
         estado = EstadoJugador.LISTO;
+        return true;
     }
 
     public void abandonar() {
