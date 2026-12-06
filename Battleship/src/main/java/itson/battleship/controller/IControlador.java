@@ -11,6 +11,7 @@ import itson.battleship.model.Jugador;
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
+ *          Luis Francisco Salido Varela - 187523
  */
 public interface IControlador {
 
@@ -31,4 +32,6 @@ public interface IControlador {
     void seleccionarColor(Jugador jugador, ColorJugador color);
 
     void confirmarPerfil(Jugador jugador);
+
+    void abandonarPartida(Jugador jugador);
 }
