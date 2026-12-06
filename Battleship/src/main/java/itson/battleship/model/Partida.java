@@ -91,16 +91,6 @@ public class Partida implements IPartida, IModel, Observado {
         this.partidaLlena = false;
     }
 
-    public Partida(String nombre, String codigo, Jugador host, Jugador rival, int tiempoLimite) {
-        this(nombre, tiempoLimite);
-        this.codigo = codigo;
-        this.jugador1 = host;
-        this.jugador2 = rival;
-        this.turno = new Turno(host, rival, tiempoLimite);
-        this.perfil1 = new ConfiguracionPerfil(host);
-        this.perfil2 = new ConfiguracionPerfil(rival);
-    }
-
     @Override
     public void crearPartida(Jugador host) {
         codigo = generarCodigo();

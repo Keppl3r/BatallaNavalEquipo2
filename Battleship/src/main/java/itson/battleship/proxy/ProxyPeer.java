@@ -33,11 +33,6 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
         this.rival = null;
     }
 
-    public ProxyPeer(IPublicadorResultado publicador, Jugador rival) {
-        this.publicador = publicador;
-        this.rival = rival;
-    }
-
     public void setControlador(IControlador controlador) {
         this.controlador = controlador;
     }
