@@ -22,8 +22,15 @@ import javax.swing.JPanel;
  */
 public class VentanaAviso extends JDialog {
 
+    private boolean aceptada;
+
     public VentanaAviso(JFrame padre, String titulo, String mensaje) {
+        this(padre, titulo, mensaje, "ACEPTAR");
+    }
+
+    public VentanaAviso(JFrame padre, String titulo, String mensaje, String textoBoton) {
         super(padre, true);
+        aceptada = false;
         setUndecorated(true);
         setSize(420, 245);
         setBackground(new Color(0, 0, 0, 0));
@@ -80,11 +87,12 @@ public class VentanaAviso extends JDialog {
         });
         contenido.add(lblCerrar);
 
-        BotonRedondeado btnAceptar = new BotonRedondeado("ACEPTAR", Estilos.BOTON_GRIS);
+        BotonRedondeado btnAceptar = new BotonRedondeado(textoBoton, Estilos.BOTON_GRIS);
         btnAceptar.setBounds(26, 170, 170, 52);
         btnAceptar.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                aceptada = true;
                 dispose();
             }
         });
@@ -96,5 +104,9 @@ public class VentanaAviso extends JDialog {
 
     public void mostrar() {
         setVisible(true);
+    }
+
+    public boolean fueAceptada() {
+        return aceptada;
     }
 }

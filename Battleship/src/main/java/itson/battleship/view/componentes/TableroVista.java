@@ -25,7 +25,6 @@ public class TableroVista extends JPanel {
     public static final int MARGEN_SUPERIOR = 26;
 
     private static final Color CASILLA = Color.WHITE;
-    private static final Color NAVE = new Color(201, 46, 224);
     private static final Color AGUA = new Color(23, 69, 255);
     private static final Color IMPACTO = new Color(240, 0, 0);
     private static final Color AVERIADA = new Color(245, 194, 17);
@@ -33,6 +32,8 @@ public class TableroVista extends JPanel {
     private static final Color APAGADO = new Color(0, 0, 0, 120);
     private static final String LETRAS = "ABCDEFGHIJ";
 
+    private Color colorNave;
+    private Coordenadas casillaError;
     private MarcaCasilla[][] marcas;
     private boolean propio;
     private boolean apagado;
@@ -41,6 +42,8 @@ public class TableroVista extends JPanel {
     public TableroVista(boolean propio) {
         this.propio = propio;
         this.apagado = false;
+        this.colorNave = Estilos.NAVE;
+        this.casillaError = null;
         this.marcas = new MarcaCasilla[TAMANO][TAMANO];
         for (int y = 0; y < TAMANO; y++) {
             for (int x = 0; x < TAMANO; x++) {
@@ -61,22 +64,43 @@ public class TableroVista extends JPanel {
         setCursor(new Cursor(Cursor.HAND_CURSOR));
     }
 
+    public void setColorNave(Color colorNave) {
+        this.colorNave = colorNave;
+        repaint();
+    }
+
     public void mostrar(MarcaCasilla[][] marcas, boolean apagado) {
         this.marcas = marcas;
         this.apagado = apagado;
+        this.casillaError = null;
         repaint();
+    }
+
+    public void marcarError(Coordenadas coord) {
+        this.casillaError = coord;
+        repaint();
+    }
+
+    public Coordenadas casillaEn(int px, int py) {
+        if (px < MARGEN_IZQUIERDO || py < MARGEN_SUPERIOR) {
+            return null;
+        }
+        int x = (px - MARGEN_IZQUIERDO) / CELDA;
+        int y = (py - MARGEN_SUPERIOR) / CELDA;
+        if (x >= TAMANO || y >= TAMANO) {
+            return null;
+        }
+        return new Coordenadas(x, y);
     }
 
     private void hacerClic(int px, int py) {
         if (escucha == null || apagado) {
             return;
         }
-        int x = (px - MARGEN_IZQUIERDO) / CELDA;
-        int y = (py - MARGEN_SUPERIOR) / CELDA;
-        if (px < MARGEN_IZQUIERDO || py < MARGEN_SUPERIOR || x >= TAMANO || y >= TAMANO) {
-            return;
+        Coordenadas coord = casillaEn(px, py);
+        if (coord != null) {
+            escucha.clicEnCasilla(coord);
         }
-        escucha.clicEnCasilla(new Coordenadas(x, y));
     }
 
     @Override
@@ -105,6 +129,14 @@ public class TableroVista extends JPanel {
             }
         }
 
+        if (casillaError != null) {
+            int px = MARGEN_IZQUIERDO + casillaError.getX() * CELDA;
+            int py = MARGEN_SUPERIOR + casillaError.getY() * CELDA;
+            g2.setColor(IMPACTO);
+            g2.fillRect(px, py, CELDA, CELDA);
+            pintarX(g2, px, py);
+        }
+
         g2.setColor(LINEA);
         g2.setStroke(new BasicStroke(1f));
         for (int i = 0; i <= TAMANO; i++) {
@@ -125,7 +157,7 @@ public class TableroVista extends JPanel {
         Color fondo = CASILLA;
         boolean conX = false;
         if (marca == MarcaCasilla.NAVE && propio) {
-            fondo = NAVE;
+            fondo = colorNave;
         } else if (marca == MarcaCasilla.AGUA) {
             fondo = AGUA;
         } else if (marca == MarcaCasilla.IMPACTO) {
@@ -142,10 +174,14 @@ public class TableroVista extends JPanel {
         g2.setColor(fondo);
         g2.fillRect(px, py, CELDA, CELDA);
         if (conX) {
-            g2.setColor(Color.BLACK);
-            g2.setStroke(new BasicStroke(2.2f));
-            g2.drawLine(px + 10, py + 9, px + CELDA - 10, py + CELDA - 9);
-            g2.drawLine(px + CELDA - 10, py + 9, px + 10, py + CELDA - 9);
+            pintarX(g2, px, py);
         }
+    }
+
+    private void pintarX(Graphics2D g2, int px, int py) {
+        g2.setColor(Color.BLACK);
+        g2.setStroke(new BasicStroke(2.2f));
+        g2.drawLine(px + 10, py + 9, px + CELDA - 10, py + CELDA - 9);
+        g2.drawLine(px + CELDA - 10, py + 9, px + 10, py + CELDA - 9);
     }
 }

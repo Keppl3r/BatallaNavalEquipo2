@@ -1,5 +1,6 @@
 package itson.battleship.view.componentes;
 
+import itson.battleship.enums.ColorJugador;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GraphicsEnvironment;
@@ -22,11 +23,29 @@ public class Estilos {
     public static final Color CAMPO = new Color(31, 41, 55);
     public static final Color ERROR = new Color(249, 4, 8);
     public static final Color ICONO = new Color(148, 163, 184);
+    public static final Color EXITO = new Color(34, 197, 94);
+    public static final Color NAVE = new Color(201, 46, 224);
 
     public static final int ANCHO = 815;
     public static final int ALTO = 558;
 
     private static Font itim;
+
+    public static Color colorDe(ColorJugador color) {
+        if (color == null) {
+            return NAVE;
+        }
+        switch (color) {
+            case AZUL:
+                return new Color(28, 67, 166);
+            case ROJO:
+                return new Color(199, 0, 0);
+            case VERDE:
+                return new Color(52, 134, 8);
+            default:
+                return new Color(109, 8, 134);
+        }
+    }
 
     public static Font fuente(float tamano) {
         if (itim == null) {
