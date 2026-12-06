@@ -97,7 +97,7 @@ public class MainPersonalizarFlota {
         PantallaPersonalizarFlota perfil = new PantallaPersonalizarFlota(controlador, partida, host);
         perfil.setIp(DireccionLocal.obtenerIp());
         PantallaLobby lobby = new PantallaLobby(controlador, partida, host);
-        lobby.setPantallaColocarNaves(new PantallaColocarNaves(partida, host));
+        lobby.setPantallaColocarNaves(new PantallaColocarNaves(controlador, partida, host));
         perfil.setPantallaLobby(lobby);
         partida.agregarObservador(perfil);
         partida.agregarObservador(lobby);
@@ -136,7 +136,7 @@ public class MainPersonalizarFlota {
 
         PantallaPersonalizarFlota perfil = new PantallaPersonalizarFlota(controladorPeer, copia, rival);
         PantallaLobby lobby = new PantallaLobby(controladorPeer, copia, rival);
-        lobby.setPantallaColocarNaves(new PantallaColocarNaves(copia, rival));
+        lobby.setPantallaColocarNaves(new PantallaColocarNaves(controladorPeer, copia, rival));
         perfil.setPantallaLobby(lobby);
         copia.agregarObservador(perfil);
         copia.agregarObservador(lobby);

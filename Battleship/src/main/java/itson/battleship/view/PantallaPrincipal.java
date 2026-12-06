@@ -104,6 +104,7 @@ public class PantallaPrincipal extends JFrame implements Observador {
 
         tableroPropio = new TableroVista(true);
         tableroPropio.setBounds(40, 160, 425, 420);
+        tableroPropio.setColorNave(Estilos.colorDe(jugador.getColor()));
         fondo.add(tableroPropio);
 
         tableroRival = new TableroVista(false);

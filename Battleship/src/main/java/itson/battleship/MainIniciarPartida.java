@@ -98,7 +98,7 @@ public class MainIniciarPartida {
         receptor.setReceptorIntencion(new ReceptorEnInterfaz(proxy));
 
         PantallaLobby lobby = new PantallaLobby(controlador, partida, host);
-        lobby.setPantallaColocarNaves(new PantallaColocarNaves(partida, host));
+        lobby.setPantallaColocarNaves(new PantallaColocarNaves(controlador, partida, host));
         partida.agregarObservador(lobby);
 
         lobby.setLocationRelativeTo(null);
@@ -134,7 +134,7 @@ public class MainIniciarPartida {
         receptor.setReceptorCopia(new ReceptorEnInterfaz(controladorPeer));
 
         PantallaLobby lobby = new PantallaLobby(controladorPeer, copia, rival);
-        lobby.setPantallaColocarNaves(new PantallaColocarNaves(copia, rival));
+        lobby.setPantallaColocarNaves(new PantallaColocarNaves(controladorPeer, copia, rival));
         copia.agregarObservador(lobby);
 
         lobby.setLocationRelativeTo(null);

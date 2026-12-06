@@ -15,7 +15,7 @@ import itson.battleship.network.Serializador;
 import itson.battleship.peer.ControladorPeer;
 import itson.battleship.peer.PartidaCopia;
 import itson.battleship.proxy.ProxyPeer;
-import itson.battleship.view.PantallaColocacion;
+import itson.battleship.view.PantallaColocarNaves;
 import itson.battleship.view.PantallaPrincipal;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -97,7 +97,7 @@ public class MainColocarNaves {
         Receptor receptor = new Receptor(conexion, serializador);
         receptor.setReceptorIntencion(new ReceptorEnInterfaz(proxy));
 
-        PantallaColocacion colocacion = new PantallaColocacion(controlador, partida, host);
+        PantallaColocarNaves colocacion = new PantallaColocarNaves(controlador, partida, host);
         PantallaPrincipal juego = new PantallaPrincipal(controlador, partida, host);
         colocacion.setPantallaPrincipal(juego);
         partida.agregarObservador(colocacion);
@@ -111,6 +111,7 @@ public class MainColocarNaves {
         });
         revisarTiempo.start();
 
+        colocacion.setLocationRelativeTo(null);
         colocacion.iniciar();
         proxy.enviarResultado(partida.obtenerDatos());
         receptor.iniciar();
@@ -142,12 +143,13 @@ public class MainColocarNaves {
         Receptor receptor = new Receptor(conexion, serializador);
         receptor.setReceptorCopia(new ReceptorEnInterfaz(controladorPeer));
 
-        PantallaColocacion colocacion = new PantallaColocacion(controladorPeer, copia, rival);
+        PantallaColocarNaves colocacion = new PantallaColocarNaves(controladorPeer, copia, rival);
         PantallaPrincipal juego = new PantallaPrincipal(controladorPeer, copia, rival);
         colocacion.setPantallaPrincipal(juego);
         copia.agregarObservador(colocacion);
         copia.agregarObservador(juego);
 
+        colocacion.setLocationRelativeTo(null);
         colocacion.iniciar();
         receptor.iniciar();
     }
