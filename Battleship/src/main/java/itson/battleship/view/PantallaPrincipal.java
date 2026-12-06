@@ -82,7 +82,7 @@ public class PantallaPrincipal implements Observador {
     }
 
     @Override
-    public void actualizarPantalla() {
+    public void actualizar() {
         mostrarResultado();
         turnoAnterior = modelo.obtenerJugadorEnTurno();
     }

@@ -127,7 +127,7 @@ public class Partida implements IPartida, IModel, Observado {
     @Override
     public void notificarObservadores() {
         for (Observador observador : observadores) {
-            observador.actualizarPantalla();
+            observador.actualizar();
         }
     }
 
