@@ -27,6 +27,4 @@ public interface ICopiaPartida {
     void seleccionarColor(Jugador jugador, ColorJugador color);
 
     boolean confirmarPerfil(Jugador jugador);
-
-    void registrarAbandonoRival();
 }

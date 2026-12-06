@@ -13,7 +13,6 @@ import itson.battleship.model.Nave;
 import itson.battleship.model.PortaAviones;
 import itson.battleship.model.Submarino;
 import itson.battleship.network.DatosPartida;
-import itson.battleship.network.IAvisoDesconexion;
 import itson.battleship.network.IEnviadorIntencion;
 import itson.battleship.network.IReceptorCopia;
 import itson.battleship.network.IntencionJugador;
@@ -27,9 +26,8 @@ import java.util.List;
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
- *          Luis Francisco Salido Varela - 187523
  */
-public class ControladorPeer implements IControlador, IReceptorCopia, IAvisoDesconexion {
+public class ControladorPeer implements IControlador, IReceptorCopia {
 
     private ICopiaPartida copia;
     private IEnviadorIntencion enviador;
@@ -99,17 +97,6 @@ public class ControladorPeer implements IControlador, IReceptorCopia, IAvisoDesc
         }
         IntencionJugador intencion = IntencionJugador.perfil(jugador.getNombre());
         enviador.enviarIntencion(new Mensaje(Mensaje.ACCION_JUGADOR, intencion.aContenido()));
-    }
-
-    @Override
-    public void abandonarPartida(Jugador jugador) {
-        IntencionJugador intencion = IntencionJugador.abandonar(jugador.getNombre());
-        enviador.enviarIntencion(new Mensaje(Mensaje.ACCION_JUGADOR, intencion.aContenido()));
-    }
-
-    @Override
-    public void conexionCerrada() {
-        copia.registrarAbandonoRival();
     }
 
     @Override

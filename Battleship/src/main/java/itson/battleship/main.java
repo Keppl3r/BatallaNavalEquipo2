@@ -101,9 +101,7 @@ public class main {
         proxy.setControlador(controlador);
 
         Receptor receptor = new Receptor(conexion, serializador);
-        ReceptorEnInterfaz enInterfaz = new ReceptorEnInterfaz(proxy, proxy);
-        receptor.setReceptorIntencion(enInterfaz);
-        receptor.setAvisoDesconexion(enInterfaz);
+        receptor.setReceptorIntencion(new ReceptorEnInterfaz(proxy));
 
         PantallaPersonalizarFlota perfil = crearPantallas(controlador, partida, partida, host);
         perfil.setIp(DireccionLocal.obtenerIp());
@@ -146,9 +144,7 @@ public class main {
         ControladorPeer controladorPeer = new ControladorPeer(copia, emisor);
 
         Receptor receptor = new Receptor(conexion, serializador);
-        ReceptorEnInterfaz enInterfaz = new ReceptorEnInterfaz(controladorPeer, controladorPeer);
-        receptor.setReceptorCopia(enInterfaz);
-        receptor.setAvisoDesconexion(enInterfaz);
+        receptor.setReceptorCopia(new ReceptorEnInterfaz(controladorPeer));
 
         PantallaPersonalizarFlota perfil = crearPantallas(controladorPeer, copia, copia, rival);
 
