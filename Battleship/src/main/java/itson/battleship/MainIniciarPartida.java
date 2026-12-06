@@ -7,7 +7,6 @@ import itson.battleship.enums.EstadoJugador;
 import itson.battleship.model.Jugador;
 import itson.battleship.model.Partida;
 import itson.battleship.network.Conexion;
-import itson.battleship.network.DatosPartida;
 import itson.battleship.network.DireccionLocal;
 import itson.battleship.network.Emisor;
 import itson.battleship.network.EsperaConexion;
@@ -92,7 +91,7 @@ public class MainIniciarPartida {
         Serializador serializador = new Serializador();
         Emisor emisor = new Emisor(serializador, conexion);
         ProxyPeer proxy = new ProxyPeer(emisor, rival);
-        IControlador controlador = new ControladorJuego(partida, partida, proxy);
+        IControlador controlador = new ControladorJuego(partida, proxy);
         proxy.setControlador(controlador);
 
         Receptor receptor = new Receptor(conexion, serializador);
@@ -104,7 +103,7 @@ public class MainIniciarPartida {
 
         lobby.setLocationRelativeTo(null);
         lobby.iniciar();
-        proxy.enviarResultado(DatosPartida.desdeModelo(partida));
+        proxy.enviarResultado(partida.obtenerDatos());
         receptor.iniciar();
     }
 
