@@ -20,8 +20,10 @@ public class DatosPartida {
     private static final int TAMANO_TABLERO = 10;
 
     private EstadoPartida estadoPartida;
+    private String codigo;
     private String jugador1;
     private String jugador2;
+    private List<String> listos;
     private String jugadorEnTurno;
     private String ganador;
     private int tiempoRestante;
@@ -37,14 +39,16 @@ public class DatosPartida {
     private List<ConteoNaves> marcador1;
     private List<ConteoNaves> marcador2;
 
-    public DatosPartida(EstadoPartida estadoPartida, String jugador1, String jugador2, String jugadorEnTurno,
-            String ganador, int tiempoRestante, ResultadoDisparo resultado, EstadoNave estadoNave,
+    public DatosPartida(EstadoPartida estadoPartida, String codigo, String jugador1, String jugador2,
+            List<String> listos, String jugadorEnTurno, String ganador, int tiempoRestante, ResultadoDisparo resultado, EstadoNave estadoNave,
             String tipoNave, Coordenadas coordenada, String tirador, boolean posicionInvalida,
             boolean tiempoAgotado, MarcaCasilla[][] tablero1, MarcaCasilla[][] tablero2,
             List<ConteoNaves> marcador1, List<ConteoNaves> marcador2) {
         this.estadoPartida = estadoPartida;
+        this.codigo = codigo;
         this.jugador1 = jugador1;
         this.jugador2 = jugador2;
+        this.listos = listos;
         this.jugadorEnTurno = jugadorEnTurno;
         this.ganador = ganador;
         this.tiempoRestante = tiempoRestante;
@@ -63,6 +67,14 @@ public class DatosPartida {
 
     public EstadoPartida getEstadoPartida() {
         return estadoPartida;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public List<String> getListos() {
+        return listos;
     }
 
     public String getJugador1() {
@@ -129,11 +141,19 @@ public class DatosPartida {
         return marcador2;
     }
 
+    public DatosPartida conEstado(EstadoPartida nuevoEstado) {
+        return new DatosPartida(nuevoEstado, codigo, jugador1, jugador2, listos, jugadorEnTurno, ganador,
+                tiempoRestante, resultado, estadoNave, tipoNave, coordenada, tirador, posicionInvalida,
+                tiempoAgotado, tablero1, tablero2, marcador1, marcador2);
+    }
+
     public String aContenido() {
         Map<String, String> campos = new LinkedHashMap<>();
         campos.put("estadoPartida", estadoPartida.name());
+        campos.put("codigo", codigo);
         campos.put("jugador1", jugador1);
         campos.put("jugador2", jugador2);
+        campos.put("listos", String.join(",", listos));
         campos.put("jugadorEnTurno", jugadorEnTurno);
         campos.put("ganador", ganador);
         campos.put("tiempoRestante", String.valueOf(tiempoRestante));
@@ -174,8 +194,10 @@ public class DatosPartida {
         }
         return new DatosPartida(
                 EstadoPartida.valueOf(campos.get("estadoPartida")),
+                campos.get("codigo"),
                 campos.get("jugador1"),
                 campos.get("jugador2"),
+                separar(campos.get("listos")),
                 campos.get("jugadorEnTurno"),
                 campos.get("ganador"),
                 Integer.parseInt(campos.get("tiempoRestante")),
@@ -190,6 +212,16 @@ public class DatosPartida {
                 textoATablero(campos.get("tablero2")),
                 textoAMarcador(campos.get("marcador1")),
                 textoAMarcador(campos.get("marcador2")));
+    }
+
+    private static List<String> separar(String texto) {
+        List<String> lista = new ArrayList<>();
+        if (texto != null && !texto.isEmpty()) {
+            for (String valor : texto.split(",")) {
+                lista.add(valor);
+            }
+        }
+        return lista;
     }
 
     private static String nombreDe(Enum<?> valor) {
@@ -245,6 +277,9 @@ public class DatosPartida {
 
     private static List<ConteoNaves> textoAMarcador(String texto) {
         List<ConteoNaves> marcador = new ArrayList<>();
+        if (texto == null || texto.isEmpty()) {
+            return marcador;
+        }
         for (String parte : texto.split("\\|")) {
             String[] valores = parte.split(",");
             marcador.add(new ConteoNaves(valores[0], Integer.parseInt(valores[1]), Integer.parseInt(valores[2]),

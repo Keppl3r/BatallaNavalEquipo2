@@ -1,5 +1,6 @@
 package itson.battleship.peer;
 
+import itson.battleship.enums.EstadoJugador;
 import itson.battleship.enums.EstadoNave;
 import itson.battleship.enums.EstadoPartida;
 import itson.battleship.enums.MarcaCasilla;
@@ -49,6 +50,12 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
         }
         if (rival == null || !rival.getNombre().equals(nombreRival)) {
             rival = new Jugador(nombreRival, null, null);
+        }
+        if (datos.getListos().contains(jugadorLocal.getNombre())) {
+            jugadorLocal.setEstado(EstadoJugador.LISTO);
+        }
+        if (datos.getListos().contains(rival.getNombre())) {
+            rival.setEstado(EstadoJugador.LISTO);
         }
         notificarObservadores();
     }
@@ -193,6 +200,14 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
     }
 
     @Override
+    public String obtenerCodigo() {
+        if (datos == null) {
+            return "";
+        }
+        return datos.getCodigo();
+    }
+
+    @Override
     public List<Jugador> obtenerJugadores() {
         List<Jugador> jugadores = new ArrayList<>();
         if (datos == null) {
@@ -231,7 +246,7 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
                 if (recibido != null) {
                     marca = recibido[y][x];
                 }
-                if (marca == MarcaCasilla.VACIA && jugador == jugadorLocal
+                if (marca == MarcaCasilla.VACIA && jugador == jugadorLocal && jugadorLocal.getTablero() != null
                         && jugadorLocal.getTablero().buscarNaveEnCasilla(new Coordenadas(x, y)) != null) {
                     marca = MarcaCasilla.NAVE;
                 }

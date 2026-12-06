@@ -3,6 +3,7 @@ package itson.battleship.peer;
 import itson.battleship.controller.IControlador;
 import itson.battleship.model.Coordenadas;
 import itson.battleship.model.ICopiaPartida;
+import itson.battleship.model.Jugador;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.network.IEnviadorIntencion;
 import itson.battleship.network.IReceptorCopia;
@@ -30,6 +31,17 @@ public class ControladorPeer implements IControlador, IReceptorCopia {
         }
         IntencionJugador intencion = IntencionJugador.disparo(coord.getX(), coord.getY());
         enviador.enviarIntencion(new Mensaje(Mensaje.ACCION_JUGADOR, intencion.aContenido()));
+    }
+
+    @Override
+    public void marcarListo(Jugador jugador) {
+        IntencionJugador intencion = IntencionJugador.listo(jugador.getNombre());
+        enviador.enviarIntencion(new Mensaje(Mensaje.ACCION_JUGADOR, intencion.aContenido()));
+    }
+
+    @Override
+    public void iniciarPartida() {
+        throw new UnsupportedOperationException("Solo el host puede iniciar la partida");
     }
 
     @Override

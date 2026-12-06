@@ -9,4 +9,6 @@ import itson.battleship.network.DatosPartida;
 public interface INotificadorRival {
 
     void enviarResultado(DatosPartida datos);
+
+    void notificarInicioPartida();
 }

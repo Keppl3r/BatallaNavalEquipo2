@@ -1,7 +1,9 @@
 package itson.battleship.proxy;
 
 import itson.battleship.controller.IControlador;
+import itson.battleship.enums.EstadoPartida;
 import itson.battleship.model.Coordenadas;
+import itson.battleship.model.Jugador;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.network.IEnviadorResultado;
 import itson.battleship.network.IPublicadorResultado;
@@ -16,13 +18,13 @@ import itson.battleship.network.Mensaje;
 public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviadorResultado {
 
     private IPublicadorResultado publicador;
-    private String nombreRival;
+    private Jugador rival;
     private IControlador controlador;
     private DatosPartida ultimosDatos;
 
-    public ProxyPeer(IPublicadorResultado publicador, String nombreRival) {
+    public ProxyPeer(IPublicadorResultado publicador, Jugador rival) {
         this.publicador = publicador;
-        this.nombreRival = nombreRival;
+        this.rival = rival;
     }
 
     public void setControlador(IControlador controlador) {
@@ -32,19 +34,30 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
     @Override
     public void recibirIntencion(Mensaje mensaje) {
         IntencionJugador intencion = IntencionJugador.desdeContenido(mensaje.getContenido());
-        if (!IntencionJugador.DISPARO.equals(intencion.getAccion())) {
+        if (IntencionJugador.LISTO.equals(intencion.getAccion())) {
+            if (rival.getNombre().equals(intencion.getJugador())) {
+                controlador.marcarListo(rival);
+            }
+        } else if (IntencionJugador.DISPARO.equals(intencion.getAccion())) {
+            if (ultimosDatos != null && rival.getNombre().equals(ultimosDatos.getJugadorEnTurno())) {
+                controlador.seleccionarDisparo(new Coordenadas(intencion.getX(), intencion.getY()));
+            }
+        } else {
             System.out.println("[proxyPeer] Accion no soportada: " + intencion.getAccion());
-            return;
         }
-        if (ultimosDatos == null || !nombreRival.equals(ultimosDatos.getJugadorEnTurno())) {
-            return;
-        }
-        controlador.seleccionarDisparo(new Coordenadas(intencion.getX(), intencion.getY()));
     }
 
     @Override
     public void enviarResultado(DatosPartida datos) {
         ultimosDatos = datos;
         publicador.publicarResultado(new Mensaje(Mensaje.RESULTADO_Y_ESTADO, datos.aContenido()));
+    }
+
+    @Override
+    public void notificarInicioPartida() {
+        if (ultimosDatos == null) {
+            return;
+        }
+        enviarResultado(ultimosDatos.conEstado(EstadoPartida.ESPERANDO_TABLEROS));
     }
 }

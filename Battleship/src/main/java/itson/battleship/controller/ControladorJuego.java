@@ -2,6 +2,7 @@ package itson.battleship.controller;
 
 import itson.battleship.model.Coordenadas;
 import itson.battleship.model.IPartida;
+import itson.battleship.model.Jugador;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.proxy.INotificadorRival;
 
@@ -27,6 +28,23 @@ public class ControladorJuego implements IControlador {
     public void seleccionarDisparo(Coordenadas coord) {
         DatosPartida datos = partida.realizarDisparo(coord);
         enviarAlRival(datos);
+    }
+
+    @Override
+    public void marcarListo(Jugador jugador) {
+        partida.marcarListo(jugador);
+        enviarAlRival(partida.obtenerDatos());
+    }
+
+    @Override
+    public void iniciarPartida() {
+        if (!partida.jugadoresListos()) {
+            return;
+        }
+        partida.iniciarPartida();
+        if (notificadorRival != null) {
+            notificadorRival.notificarInicioPartida();
+        }
     }
 
     public void revisarTiempo() {
