@@ -14,6 +14,7 @@ import java.util.Map;
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Luis Francisco Salido Varela - 187523
  */
 public class DatosPartida {
 
@@ -27,6 +28,7 @@ public class DatosPartida {
     private List<String> confirmados;
     private String jugadorEnTurno;
     private String ganador;
+    private String abandono;
     private int tiempoRestante;
     private ResultadoDisparo resultado;
     private EstadoNave estadoNave;
@@ -41,7 +43,7 @@ public class DatosPartida {
     private List<ConteoNaves> marcador2;
 
     public DatosPartida(EstadoPartida estadoPartida, String codigo, String jugador1, String jugador2,
-            List<String> listos, List<String> confirmados, String jugadorEnTurno, String ganador,
+            List<String> listos, List<String> confirmados, String jugadorEnTurno, String ganador, String abandono,
             int tiempoRestante, ResultadoDisparo resultado, EstadoNave estadoNave,
             String tipoNave, Coordenadas coordenada, String tirador, boolean posicionInvalida,
             boolean tiempoAgotado, MarcaCasilla[][] tablero1, MarcaCasilla[][] tablero2,
@@ -54,6 +56,7 @@ public class DatosPartida {
         this.confirmados = confirmados;
         this.jugadorEnTurno = jugadorEnTurno;
         this.ganador = ganador;
+        this.abandono = abandono;
         this.tiempoRestante = tiempoRestante;
         this.resultado = resultado;
         this.estadoNave = estadoNave;
@@ -98,6 +101,10 @@ public class DatosPartida {
 
     public String getGanador() {
         return ganador;
+    }
+
+    public String getAbandono() {
+        return abandono;
     }
 
     public int getTiempoRestante() {
@@ -149,7 +156,7 @@ public class DatosPartida {
     }
 
     public DatosPartida conEstado(EstadoPartida nuevoEstado) {
-        return new DatosPartida(nuevoEstado, codigo, jugador1, jugador2, listos, confirmados, jugadorEnTurno, ganador,
+        return new DatosPartida(nuevoEstado, codigo, jugador1, jugador2, listos, confirmados, jugadorEnTurno, ganador, abandono,
                 tiempoRestante, resultado, estadoNave, tipoNave, coordenada, tirador, posicionInvalida,
                 tiempoAgotado, tablero1, tablero2, marcador1, marcador2);
     }
@@ -164,6 +171,7 @@ public class DatosPartida {
         campos.put("confirmados", String.join(",", confirmados));
         campos.put("jugadorEnTurno", jugadorEnTurno);
         campos.put("ganador", ganador);
+        campos.put("abandono", abandono);
         campos.put("tiempoRestante", String.valueOf(tiempoRestante));
         campos.put("resultado", nombreDe(resultado));
         campos.put("estadoNave", nombreDe(estadoNave));
@@ -209,6 +217,7 @@ public class DatosPartida {
                 separar(campos.get("confirmados")),
                 campos.get("jugadorEnTurno"),
                 campos.get("ganador"),
+                campos.get("abandono"),
                 Integer.parseInt(campos.get("tiempoRestante")),
                 resultado,
                 estadoNave,

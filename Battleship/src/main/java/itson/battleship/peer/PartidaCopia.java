@@ -25,6 +25,7 @@ import java.util.List;
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
+ *          Luis Francisco Salido Varela - 187523
  */
 public class PartidaCopia implements ICopiaPartida, IModel, Observado {
 
@@ -65,7 +66,9 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
     }
 
     private void actualizarEstado(Jugador jugador) {
-        if (datos.getListos().contains(jugador.getNombre())) {
+        if (jugador.getNombre().equals(datos.getAbandono())) {
+            jugador.setEstado(EstadoJugador.ABANDONADO);
+        } else if (datos.getListos().contains(jugador.getNombre())) {
             jugador.setEstado(EstadoJugador.LISTO);
         } else if (datos.getEstadoPartida() == EstadoPartida.EN_CURSO) {
             jugador.setEstado(EstadoJugador.JUGANDO);
@@ -400,5 +403,10 @@ public class PartidaCopia implements ICopiaPartida, IModel, Observado {
     @Override
     public boolean perfilConfirmado(Jugador jugador) {
         return jugador == jugadorLocal && perfilLocal.estaConfirmado();
+    }
+
+    @Override
+    public boolean hayAbandono() {
+        return datos != null && !datos.getAbandono().isEmpty();
     }
 }

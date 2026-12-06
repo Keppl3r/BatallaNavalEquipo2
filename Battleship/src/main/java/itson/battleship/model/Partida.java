@@ -18,6 +18,7 @@ import java.util.List;
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
+ *          Luis Francisco Salido Varela - 187523
  */
 public class Partida implements IPartida, IModel, Observado {
 
@@ -37,6 +38,7 @@ public class Partida implements IPartida, IModel, Observado {
     private Jugador ganador;
     private Jugador tirador;
     private Coordenadas coordenadaDisparo;
+    private Jugador desertor;
     private ConfiguracionPerfil perfil1;
     private ConfiguracionPerfil perfil2;
 
@@ -54,6 +56,7 @@ public class Partida implements IPartida, IModel, Observado {
         this.ganador = null;
         this.tirador = null;
         this.coordenadaDisparo = null;
+        this.desertor = null;
         this.perfil1 = new ConfiguracionPerfil(jugador1);
         this.perfil2 = new ConfiguracionPerfil(jugador2);
     }
@@ -72,6 +75,7 @@ public class Partida implements IPartida, IModel, Observado {
         this.ganador = null;
         this.tirador = null;
         this.coordenadaDisparo = null;
+        this.desertor = null;
         this.perfil1 = new ConfiguracionPerfil(host);
         this.perfil2 = new ConfiguracionPerfil(rival);
     }
@@ -212,12 +216,16 @@ public class Partida implements IPartida, IModel, Observado {
         if (ganador != null) {
             nombreGanador = ganador.getNombre();
         }
+        String nombreAbandono = "";
+        if (desertor != null) {
+            nombreAbandono = desertor.getNombre();
+        }
         String nombreTirador = "";
         if (tirador != null) {
             nombreTirador = tirador.getNombre();
         }
         return new DatosPartida(estado, codigo, jugador1.getNombre(), jugador2.getNombre(), listos,
-                confirmados, nombreEnTurno, nombreGanador, obtenerTiempoRestante(),
+                confirmados, nombreEnTurno, nombreGanador, nombreAbandono, obtenerTiempoRestante(),
                 obtenerResultadoDisparo(), obtenerEstadoNaveImpactada(), obtenerTipoNaveImpactada(),
                 coordenadaDisparo, nombreTirador, posicionInvalida, tiempoAgotado,
                 ocultarNaves(obtenerTablero(jugador1)), ocultarNaves(obtenerTablero(jugador2)),
@@ -520,5 +528,26 @@ public class Partida implements IPartida, IModel, Observado {
             return perfil1;
         }
         return perfil2;
+    }
+
+    @Override
+    public void abandonarPartida(Jugador jugador) {
+        if (estado == EstadoPartida.FINALIZADA) {
+            return;
+        }
+        limpiarUltimaAccion();
+        jugador.abandonar();
+        desertor = jugador;
+        if (estado == EstadoPartida.EN_CURSO) {
+            finalizarPartida(obtenerOponente(jugador));
+        } else {
+            estado = EstadoPartida.FINALIZADA;
+        }
+        notificarObservadores();
+    }
+
+    @Override
+    public boolean hayAbandono() {
+        return desertor != null;
     }
 }

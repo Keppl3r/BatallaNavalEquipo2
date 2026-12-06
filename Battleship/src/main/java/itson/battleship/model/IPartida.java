@@ -9,6 +9,7 @@ import itson.battleship.network.DatosPartida;
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
+ *          Luis Francisco Salido Varela - 187523
  */
 public interface IPartida {
 
@@ -39,4 +40,6 @@ public interface IPartida {
     void seleccionarColor(Jugador jugador, ColorJugador color);
 
     boolean confirmarPerfil(Jugador jugador);
+
+    void abandonarPartida(Jugador jugador);
 }

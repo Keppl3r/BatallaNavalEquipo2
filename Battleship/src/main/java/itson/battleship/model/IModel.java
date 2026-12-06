@@ -11,6 +11,7 @@ import java.util.List;
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
  *          David Duarte - 228615
+ *          Luis Francisco Salido Varela - 187523
  */
 public interface IModel {
 
@@ -65,4 +66,6 @@ public interface IModel {
     boolean hayColorInvalido(Jugador jugador);
 
     boolean perfilConfirmado(Jugador jugador);
+
+    boolean hayAbandono();
 }
