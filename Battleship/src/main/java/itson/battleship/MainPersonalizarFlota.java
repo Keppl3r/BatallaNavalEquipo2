@@ -1,7 +1,6 @@
 package itson.battleship;
 
 import itson.battleship.controller.ControladorJuego;
-import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.EstadoJugador;
 import itson.battleship.model.Jugador;
 import itson.battleship.model.Partida;
@@ -18,9 +17,8 @@ import itson.battleship.peer.PartidaCopia;
 import itson.battleship.proxy.ProxyPeer;
 import itson.battleship.view.PantallaColocarNaves;
 import itson.battleship.view.PantallaLobby;
-import itson.battleship.view.PantallaPerfil;
+import itson.battleship.view.PantallaPersonalizarFlota;
 import java.io.IOException;
-import java.util.Scanner;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -56,8 +54,8 @@ public class MainPersonalizarFlota {
     }
 
     private static void iniciarHost() {
-        final Jugador host = new Jugador("Host", ColorJugador.AZUL);
-        final Jugador rival = new Jugador("Rival", ColorJugador.ROJO);
+        final Jugador host = new Jugador("Jugador 1", null);
+        final Jugador rival = new Jugador("Jugador 2", null);
         host.setEstado(EstadoJugador.LISTO);
         final Partida partida = new Partida("Batalla Naval", CODIGO, host, rival, 30);
 
@@ -96,7 +94,8 @@ public class MainPersonalizarFlota {
         Receptor receptor = new Receptor(conexion, serializador);
         receptor.setReceptorIntencion(new ReceptorEnInterfaz(proxy));
 
-        PantallaPerfil perfil = new PantallaPerfil(controlador, partida, host, new Scanner(System.in));
+        PantallaPersonalizarFlota perfil = new PantallaPersonalizarFlota(controlador, partida, host);
+        perfil.setIp(DireccionLocal.obtenerIp());
         PantallaLobby lobby = new PantallaLobby(controlador, partida, host);
         lobby.setPantallaColocarNaves(new PantallaColocarNaves(partida, host));
         perfil.setPantallaLobby(lobby);
@@ -105,6 +104,7 @@ public class MainPersonalizarFlota {
 
         proxy.enviarResultado(partida.obtenerDatos());
         receptor.iniciar();
+        perfil.setLocationRelativeTo(null);
         perfil.iniciar();
     }
 
@@ -125,7 +125,7 @@ public class MainPersonalizarFlota {
             return;
         }
 
-        Jugador rival = new Jugador("Rival", ColorJugador.ROJO);
+        Jugador rival = new Jugador("Jugador 2", null);
         PartidaCopia copia = new PartidaCopia(rival);
         Serializador serializador = new Serializador();
         Emisor emisor = new Emisor(serializador, conexion);
@@ -134,7 +134,7 @@ public class MainPersonalizarFlota {
         Receptor receptor = new Receptor(conexion, serializador);
         receptor.setReceptorCopia(new ReceptorEnInterfaz(controladorPeer));
 
-        PantallaPerfil perfil = new PantallaPerfil(controladorPeer, copia, rival, new Scanner(System.in));
+        PantallaPersonalizarFlota perfil = new PantallaPersonalizarFlota(controladorPeer, copia, rival);
         PantallaLobby lobby = new PantallaLobby(controladorPeer, copia, rival);
         lobby.setPantallaColocarNaves(new PantallaColocarNaves(copia, rival));
         perfil.setPantallaLobby(lobby);
@@ -142,6 +142,7 @@ public class MainPersonalizarFlota {
         copia.agregarObservador(lobby);
 
         receptor.iniciar();
+        perfil.setLocationRelativeTo(null);
         perfil.iniciar();
     }
 }
