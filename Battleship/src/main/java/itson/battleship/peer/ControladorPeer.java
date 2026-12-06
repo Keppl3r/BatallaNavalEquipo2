@@ -1,18 +1,26 @@
 package itson.battleship.peer;
 
 import itson.battleship.controller.IControlador;
+import itson.battleship.enums.OrientacionNave;
+import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.model.Coordenadas;
+import itson.battleship.model.FabricaNaves;
 import itson.battleship.model.ICopiaPartida;
 import itson.battleship.model.Jugador;
+import itson.battleship.model.Nave;
 import itson.battleship.network.DatosPartida;
 import itson.battleship.network.IEnviadorIntencion;
 import itson.battleship.network.IReceptorCopia;
 import itson.battleship.network.IntencionJugador;
 import itson.battleship.network.Mensaje;
+import itson.battleship.network.NaveColocada;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Kevin Adrian Mendoza Moreno - 215752
  */
 public class ControladorPeer implements IControlador, IReceptorCopia {
 
@@ -42,6 +50,29 @@ public class ControladorPeer implements IControlador, IReceptorCopia {
     @Override
     public void iniciarPartida() {
         throw new UnsupportedOperationException("Solo el host puede iniciar la partida");
+    }
+
+    @Override
+    public ResultadoColocacion colocarNave(Jugador jugador, String tipo, OrientacionNave orientacion, Coordenadas coord) {
+        return copia.colocarNave(jugador, FabricaNaves.crearNave(tipo, orientacion), coord);
+    }
+
+    @Override
+    public void limpiarTablero(Jugador jugador) {
+        copia.limpiarTablero(jugador);
+    }
+
+    @Override
+    public void confirmarTablero(Jugador jugador) {
+        if (!copia.confirmarTablero(jugador)) {
+            return;
+        }
+        List<NaveColocada> naves = new ArrayList<>();
+        for (Nave nave : copia.obtenerFlota()) {
+            naves.add(new NaveColocada(nave.getTipo(), nave.getOrientacion(), nave.getPosicion()));
+        }
+        IntencionJugador intencion = IntencionJugador.confirmarTablero(jugador.getNombre(), naves);
+        enviador.enviarIntencion(new Mensaje(Mensaje.ACCION_JUGADOR, intencion.aContenido()));
     }
 
     @Override

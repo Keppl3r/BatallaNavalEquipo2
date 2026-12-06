@@ -10,10 +10,12 @@ import itson.battleship.network.IPublicadorResultado;
 import itson.battleship.network.IReceptorIntencion;
 import itson.battleship.network.IntencionJugador;
 import itson.battleship.network.Mensaje;
+import itson.battleship.network.NaveColocada;
 
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Kevin Adrian Mendoza Moreno - 215752
  */
 public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviadorResultado {
 
@@ -42,9 +44,21 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
             if (ultimosDatos != null && rival.getNombre().equals(ultimosDatos.getJugadorEnTurno())) {
                 controlador.seleccionarDisparo(new Coordenadas(intencion.getX(), intencion.getY()));
             }
+        } else if (IntencionJugador.CONFIRMAR_TABLERO.equals(intencion.getAccion())) {
+            if (rival.getNombre().equals(intencion.getJugador())) {
+                recibirTableroRival(intencion);
+            }
         } else {
             System.out.println("[proxyPeer] Accion no soportada: " + intencion.getAccion());
         }
+    }
+
+    private void recibirTableroRival(IntencionJugador intencion) {
+        controlador.limpiarTablero(rival);
+        for (NaveColocada nave : intencion.getNaves()) {
+            controlador.colocarNave(rival, nave.getTipo(), nave.getOrientacion(), nave.getPosicion());
+        }
+        controlador.confirmarTablero(rival);
     }
 
     @Override

@@ -1,6 +1,9 @@
 package itson.battleship.controller;
 
+import itson.battleship.enums.OrientacionNave;
+import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.model.Coordenadas;
+import itson.battleship.model.FabricaNaves;
 import itson.battleship.model.IPartida;
 import itson.battleship.model.Jugador;
 import itson.battleship.network.DatosPartida;
@@ -9,6 +12,7 @@ import itson.battleship.proxy.INotificadorRival;
 /**
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
+ *          Kevin Adrian Mendoza Moreno - 215752
  */
 public class ControladorJuego implements IControlador {
 
@@ -45,6 +49,27 @@ public class ControladorJuego implements IControlador {
         if (notificadorRival != null) {
             notificadorRival.notificarInicioPartida();
         }
+    }
+
+    @Override
+    public ResultadoColocacion colocarNave(Jugador jugador, String tipo, OrientacionNave orientacion, Coordenadas coord) {
+        return partida.colocarNave(jugador, FabricaNaves.crearNave(tipo, orientacion), coord);
+    }
+
+    @Override
+    public void limpiarTablero(Jugador jugador) {
+        partida.limpiarTablero(jugador);
+    }
+
+    @Override
+    public void confirmarTablero(Jugador jugador) {
+        if (!partida.confirmarTablero(jugador)) {
+            return;
+        }
+        if (partida.ambosConfirmaron()) {
+            partida.iniciar();
+        }
+        enviarAlRival(partida.obtenerDatos());
     }
 
     public void revisarTiempo() {
