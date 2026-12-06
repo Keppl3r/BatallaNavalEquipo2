@@ -1,5 +1,6 @@
 package itson.battleship.controller;
 
+import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.OrientacionNave;
 import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.model.Coordenadas;
@@ -13,6 +14,7 @@ import itson.battleship.proxy.INotificadorRival;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
+ *          David Duarte - 228615
  */
 public class ControladorJuego implements IControlador {
 
@@ -70,6 +72,22 @@ public class ControladorJuego implements IControlador {
             partida.iniciar();
         }
         enviarAlRival(partida.obtenerDatos());
+    }
+
+    @Override
+    public void cambiarNombre(Jugador jugador, String nombre) {
+        partida.cambiarNombre(jugador, nombre);
+        enviarAlRival(partida.obtenerDatos());
+    }
+
+    @Override
+    public void seleccionarColor(Jugador jugador, ColorJugador color) {
+        partida.seleccionarColor(jugador, color);
+    }
+
+    @Override
+    public void confirmarPerfil(Jugador jugador) {
+        partida.confirmarPerfil(jugador);
     }
 
     public void revisarTiempo() {

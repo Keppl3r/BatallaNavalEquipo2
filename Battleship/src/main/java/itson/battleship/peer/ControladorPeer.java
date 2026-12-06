@@ -1,6 +1,7 @@
 package itson.battleship.peer;
 
 import itson.battleship.controller.IControlador;
+import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.OrientacionNave;
 import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.model.Coordenadas;
@@ -21,6 +22,7 @@ import java.util.List;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
+ *          David Duarte - 228615
  */
 public class ControladorPeer implements IControlador, IReceptorCopia {
 
@@ -72,6 +74,25 @@ public class ControladorPeer implements IControlador, IReceptorCopia {
             naves.add(new NaveColocada(nave.getTipo(), nave.getOrientacion(), nave.getPosicion()));
         }
         IntencionJugador intencion = IntencionJugador.confirmarTablero(jugador.getNombre(), naves);
+        enviador.enviarIntencion(new Mensaje(Mensaje.ACCION_JUGADOR, intencion.aContenido()));
+    }
+
+    @Override
+    public void cambiarNombre(Jugador jugador, String nombre) {
+        copia.cambiarNombre(jugador, nombre);
+    }
+
+    @Override
+    public void seleccionarColor(Jugador jugador, ColorJugador color) {
+        copia.seleccionarColor(jugador, color);
+    }
+
+    @Override
+    public void confirmarPerfil(Jugador jugador) {
+        if (!copia.confirmarPerfil(jugador)) {
+            return;
+        }
+        IntencionJugador intencion = IntencionJugador.perfil(jugador.getNombre());
         enviador.enviarIntencion(new Mensaje(Mensaje.ACCION_JUGADOR, intencion.aContenido()));
     }
 

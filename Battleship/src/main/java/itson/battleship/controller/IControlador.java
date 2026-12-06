@@ -1,5 +1,6 @@
 package itson.battleship.controller;
 
+import itson.battleship.enums.ColorJugador;
 import itson.battleship.enums.OrientacionNave;
 import itson.battleship.enums.ResultadoColocacion;
 import itson.battleship.model.Coordenadas;
@@ -9,6 +10,7 @@ import itson.battleship.model.Jugador;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
+ *          David Duarte - 228615
  */
 public interface IControlador {
 
@@ -23,4 +25,10 @@ public interface IControlador {
     void limpiarTablero(Jugador jugador);
 
     void confirmarTablero(Jugador jugador);
+
+    void cambiarNombre(Jugador jugador, String nombre);
+
+    void seleccionarColor(Jugador jugador, ColorJugador color);
+
+    void confirmarPerfil(Jugador jugador);
 }

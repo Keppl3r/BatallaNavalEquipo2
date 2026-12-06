@@ -16,6 +16,7 @@ import itson.battleship.network.NaveColocada;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Kevin Adrian Mendoza Moreno - 215752
+ *          David Duarte - 228615
  */
 public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviadorResultado {
 
@@ -48,6 +49,8 @@ public class ProxyPeer implements INotificadorRival, IReceptorIntencion, IEnviad
             if (rival.getNombre().equals(intencion.getJugador())) {
                 recibirTableroRival(intencion);
             }
+        } else if (IntencionJugador.PERFIL.equals(intencion.getAccion())) {
+            controlador.cambiarNombre(rival, intencion.getJugador());
         } else {
             System.out.println("[proxyPeer] Accion no soportada: " + intencion.getAccion());
         }

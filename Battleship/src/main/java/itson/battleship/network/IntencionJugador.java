@@ -15,6 +15,7 @@ public class IntencionJugador {
     public static final String LISTO = "LISTO";
     public static final String UNIRSE = "UNIRSE";
     public static final String CONFIRMAR_TABLERO = "CONFIRMAR_TABLERO";
+    public static final String PERFIL = "PERFIL";
 
     private String accion;
     private String jugador;
@@ -50,6 +51,10 @@ public class IntencionJugador {
 
     public static IntencionJugador confirmarTablero(String jugador, List<NaveColocada> naves) {
         return new IntencionJugador(CONFIRMAR_TABLERO, jugador, "", -1, -1, naves);
+    }
+
+    public static IntencionJugador perfil(String nombre) {
+        return new IntencionJugador(PERFIL, nombre, "", -1, -1);
     }
 
     public String getAccion() {
