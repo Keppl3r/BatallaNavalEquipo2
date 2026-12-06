@@ -19,6 +19,7 @@ import javax.swing.JPanel;
  *
  * @author Jesús Rodrigo Villegas Argüelles - 261186
  *          Luis Francisco Salido Varela - 187523
+ *          Jonatan Josue Castelo Peraza - 107624
  */
 public class VentanaConfirmacion extends JDialog {
 
@@ -28,11 +29,28 @@ public class VentanaConfirmacion extends JDialog {
     private boolean aceptada;
 
     public VentanaConfirmacion(JFrame padre, String titulo, String mensaje, String textoAceptar) {
+        this(padre, titulo, mensaje, textoAceptar, true);
+    }
+
+    public VentanaConfirmacion(JFrame padre, String titulo, String mensaje, String textoAceptar, boolean peligro) {
         super(padre, true);
         aceptada = false;
         setUndecorated(true);
         setSize(440, 215);
         setBackground(new Color(0, 0, 0, 0));
+
+        final Color colorBorde;
+        Color colorTitulo;
+        Color colorBoton;
+        if (peligro) {
+            colorBorde = BORDE;
+            colorTitulo = TITULO;
+            colorBoton = Estilos.BOTON_ROJO;
+        } else {
+            colorBorde = Estilos.BORDE_VENTANA;
+            colorTitulo = Estilos.TEXTO;
+            colorBoton = Estilos.BOTON_GRIS;
+        }
 
         JPanel contenido = new JPanel() {
             @Override
@@ -41,7 +59,7 @@ public class VentanaConfirmacion extends JDialog {
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g2.setColor(Estilos.PANEL);
                 g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 30, 30);
-                g2.setColor(BORDE);
+                g2.setColor(colorBorde);
                 g2.setStroke(new BasicStroke(1.5f));
                 g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 30, 30);
                 g2.dispose();
@@ -53,7 +71,7 @@ public class VentanaConfirmacion extends JDialog {
 
         JLabel lblTitulo = new JLabel(titulo);
         lblTitulo.setFont(Estilos.fuente(28f));
-        lblTitulo.setForeground(TITULO);
+        lblTitulo.setForeground(colorTitulo);
         lblTitulo.setBounds(26, 20, 340, 44);
         contenido.add(lblTitulo);
 
@@ -86,7 +104,7 @@ public class VentanaConfirmacion extends JDialog {
         });
         contenido.add(lblCerrar);
 
-        BotonRedondeado btnAceptar = new BotonRedondeado(textoAceptar, Estilos.BOTON_ROJO);
+        BotonRedondeado btnAceptar = new BotonRedondeado(textoAceptar, colorBoton);
         btnAceptar.setFont(Estilos.fuente(22f));
         btnAceptar.setBounds(26, 140, 180, 52);
         btnAceptar.addActionListener(new ActionListener() {
