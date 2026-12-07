@@ -47,39 +47,72 @@ public class PanelMarcador extends JPanel {
         g2.setFont(Estilos.fuente(18f));
         g2.setColor(Estilos.TEXTO);
         FontMetrics fm = g2.getFontMetrics();
-        String titulo = "NAVES DISPONIBLES:";
+        String titulo = "MARCADOR";
         g2.drawString(titulo, (getWidth() - fm.stringWidth(titulo)) / 2, 30);
 
         g2.setFont(Estilos.fuente(17f));
         fm = g2.getFontMetrics();
         g2.setColor(GRIS);
-        dibujarCentrado(g2, fm, "Tu", 160, 76);
-        dibujarCentrado(g2, fm, "Enemigo", 241, 76);
+        dibujarCentrado(g2, fm, "Tu", 172, 76);
+        dibujarCentrado(g2, fm, "Enemigo", 248, 76);
 
         int y = 110;
         for (int i = 0; i < propio.size(); i++) {
             g2.setColor(GRIS);
             g2.drawString(nombreTipo(propio.get(i).getTipo()), 16, y);
-            dibujarConteo(g2, fm, propio.get(i), 160, y);
+            dibujarConteo(g2, fm, propio.get(i), 172, y);
             g2.setColor(GRIS);
-            dibujarCentrado(g2, fm, "|", 200, y);
+            dibujarCentrado(g2, fm, "|", 210, y);
             if (i < enemigo.size()) {
-                dibujarConteo(g2, fm, enemigo.get(i), 241, y);
+                dibujarConteo(g2, fm, enemigo.get(i), 248, y);
             }
             y += 24;
         }
+        dibujarLeyenda(g2);
         g2.dispose();
     }
 
     private void dibujarConteo(Graphics2D g2, FontMetrics fm, ConteoNaves conteo, int centro, int y) {
-        if (conteo.getHundidas() > 0) {
-            g2.setColor(ROJO);
-        } else if (conteo.getAveriadas() > 0) {
-            g2.setColor(AMARILLO);
-        } else {
-            g2.setColor(VERDE);
+        String sinDanos = String.valueOf(conteo.getSinDanos());
+        String averiadas = String.valueOf(conteo.getAveriadas());
+        String hundidas = String.valueOf(conteo.getHundidas());
+        String separador = " \u00B7 ";
+        int ancho = fm.stringWidth(sinDanos + separador + averiadas + separador + hundidas);
+        int x = centro - ancho / 2;
+        x = dibujarParte(g2, fm, sinDanos, VERDE, x, y);
+        x = dibujarParte(g2, fm, separador, GRIS, x, y);
+        x = dibujarParte(g2, fm, averiadas, AMARILLO, x, y);
+        x = dibujarParte(g2, fm, separador, GRIS, x, y);
+        dibujarParte(g2, fm, hundidas, ROJO, x, y);
+    }
+
+    private int dibujarParte(Graphics2D g2, FontMetrics fm, String texto, Color color, int x, int y) {
+        g2.setColor(color);
+        g2.drawString(texto, x, y);
+        return x + fm.stringWidth(texto);
+    }
+
+    private void dibujarLeyenda(Graphics2D g2) {
+        g2.setFont(Estilos.fuente(13f));
+        FontMetrics fm = g2.getFontMetrics();
+        String[] textos = {"Intactas", "Averiadas", "Hundidas"};
+        Color[] colores = {VERDE, AMARILLO, ROJO};
+        int espacio = 14;
+        int ancho = 0;
+        for (int i = 0; i < textos.length; i++) {
+            ancho += 12 + fm.stringWidth(textos[i]);
         }
-        dibujarCentrado(g2, fm, conteo.getSinDanos() + "/" + conteo.getTotal(), centro, y);
+        ancho += espacio * (textos.length - 1);
+        int x = (getWidth() - ancho) / 2;
+        int y = getHeight() - 14;
+        for (int i = 0; i < textos.length; i++) {
+            g2.setColor(colores[i]);
+            g2.fillOval(x, y - 8, 8, 8);
+            x += 12;
+            g2.setColor(GRIS);
+            g2.drawString(textos[i], x, y);
+            x += fm.stringWidth(textos[i]) + espacio;
+        }
     }
 
     private void dibujarCentrado(Graphics2D g2, FontMetrics fm, String texto, int centro, int y) {
